@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
@@ -7,48 +7,119 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="game-wrap">
-    <header id="hud">
-      <div class="score-box">
-        <span class="label">SCORE</span>
-        <span id="score">0</span>
+  <div id="app">
+
+    <!-- ================= MENU ================= -->
+    <section id="screen-menu" class="screen active">
+      <h1 class="logo">BLOCK<span>BLAST</span></h1>
+      <p class="menu-best">Рекорд: <span id="btn-menu-best">0</span></p>
+      <div class="menu-buttons">
+        <button id="btn-solo" class="menu-btn">🎮 Одиночная игра</button>
+        <button id="btn-bot" class="menu-btn">🤖 Против бота</button>
+        <button id="btn-lan" class="menu-btn">🌐 Игра по сети</button>
       </div>
-      <div class="score-box best">
-        <span class="label">BEST</span>
-        <span id="best">0</span>
-      </div>
-    </header>
-
-    <div id="combo-banner"></div>
-
-    <main id="board-frame">
-      <div id="board" aria-label="game board"></div>
-    </main>
-
-    <section id="tray">
-      <div class="slot" data-slot="0"></div>
-      <div class="slot" data-slot="1"></div>
-      <div class="slot" data-slot="2"></div>
+      <p class="menu-hint">Соединяйте линии из блоков и набирайте очки!</p>
     </section>
 
-    <footer id="controls">
-      <button id="restart-btn" title="Restart">↺ Restart</button>
-      <button id="sound-btn" title="Toggle sound">🔊 Sound</button>
-    </footer>
+    <!-- ================= LOBBY (LAN) ================= -->
+    <section id="screen-lobby" class="screen">
+      <header class="screen-head">
+        <button id="btn-lan-back" class="icon-btn">←</button>
+        <h2>Игра по сети</h2>
+      </header>
 
-    <div id="game-over" class="hidden">
-      <div class="panel">
-        <h1>Game Over</h1>
-        <p class="final-label">Your score</p>
-        <p id="final-score">0</p>
-        <p id="final-best" class="final-best">Best: 0</p>
-        <button id="play-again-btn">Play Again</button>
+      <label class="field">Ваше имя
+        <input id="lobby-name" maxlength="16" />
+      </label>
+      <div id="lobby-status"></div>
+
+      <!-- Android: UDP discovery + TCP -->
+      <div id="lan-android" class="hidden lobby-box">
+        <button id="btn-host" class="menu-btn">📡 Создать игру (хост)</button>
+        <button id="btn-discover" class="menu-btn">🔍 Найти игры в сети</button>
+        <div id="host-list"></div>
+        <div class="manual-row">
+          <input id="manual-ip" placeholder="IP друга, напр. 192.168.1.5" />
+          <button id="btn-manual" class="menu-btn small">Подключиться по IP</button>
+        </div>
+        <p class="menu-hint">Играйте с друзьями в одной Wi-Fi сети — без интернета и серверов.</p>
       </div>
-    </div>
 
-    <div id="drag-ghost"></div>
+      <!-- Browser: WebRTC with code exchange -->
+      <div id="lan-browser" class="hidden lobby-box">
+        <div class="wr-col">
+          <h3>📡 Создать игру</h3>
+          <button id="btn-wr-host" class="menu-btn">Создать код приглашения</button>
+          <textarea id="wr-offer-out" readonly placeholder="Код приглашения появится здесь"></textarea>
+          <textarea id="wr-answer-in" placeholder="Вставьте сюда ответ друга"></textarea>
+          <button id="btn-wr-accept" class="menu-btn small">Принять ответ</button>
+        </div>
+        <div class="wr-col">
+          <h3>🔗 Присоединиться</h3>
+          <textarea id="wr-offer-in" placeholder="Вставьте код приглашения друга"></textarea>
+          <button id="btn-wr-join" class="menu-btn">Подключиться</button>
+          <textarea id="wr-answer-out" readonly placeholder="Ответ для друга появится здесь"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GAME ================= -->
+    <section id="screen-game" class="screen">
+      <header id="game-head">
+        <button id="btn-back" class="icon-btn">←</button>
+        <span id="game-title">Одиночная игра</span>
+        <button id="btn-sound" class="icon-btn">🔊</button>
+      </header>
+
+      <div id="opp-wrap" class="hidden">
+        <div class="opp-head">
+          <span id="opp-name">Соперник</span>
+          <span id="opp-score">0</span>
+        </div>
+        <div id="opp-board"></div>
+        <div id="opp-tray"></div>
+      </div>
+
+      <div id="turn-banner"></div>
+      <div id="combo-banner"></div>
+
+      <div class="hud">
+        <div class="score-box">
+          <span class="label">СЧЁТ</span>
+          <span id="score">0</span>
+          <span class="sub">Рекорд: <span id="best">0</span></span>
+        </div>
+      </div>
+
+      <main id="board-frame">
+        <div id="board" aria-label="game board"></div>
+      </main>
+
+      <section id="tray"></section>
+
+      <button id="btn-restart" class="menu-btn small">↺ Заново</button>
+    </section>
   </div>
 
-  <script src="game.js"></script>
+  <!-- game over overlay -->
+  <div id="over-panel" class="overlay hidden">
+    <div class="panel">
+      <h1 id="over-title">Игра окончена</h1>
+      <p class="final-label" id="over-sub">Ваш счёт</p>
+      <p id="over-score">0</p>
+      <p id="over-detail" class="final-best"></p>
+      <div class="over-buttons">
+        <button id="btn-over-again" class="menu-btn">Заново</button>
+        <button id="btn-over-menu" class="menu-btn">В меню</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <div id="drag-ghost"></div>
+
+  <script src="core.js"></script>
+  <script src="net.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>
