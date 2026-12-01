@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Block Blast</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrap">
+    <header id="hud">
+      <div class="score-box">
+        <span class="label">SCORE</span>
+        <span id="score">0</span>
+      </div>
+      <div class="score-box best">
+        <span class="label">BEST</span>
+        <span id="best">0</span>
+      </div>
+    </header>
+
+    <div id="combo-banner"></div>
+
+    <main id="board-frame">
+      <div id="board" aria-label="game board"></div>
+    </main>
+
+    <section id="tray">
+      <div class="slot" data-slot="0"></div>
+      <div class="slot" data-slot="1"></div>
+      <div class="slot" data-slot="2"></div>
+    </section>
+
+    <footer id="controls">
+      <button id="restart-btn" title="Restart">↺ Restart</button>
+      <button id="sound-btn" title="Toggle sound">🔊 Sound</button>
+    </footer>
+
+    <div id="game-over" class="hidden">
+      <div class="panel">
+        <h1>Game Over</h1>
+        <p class="final-label">Your score</p>
+        <p id="final-score">0</p>
+        <p id="final-best" class="final-best">Best: 0</p>
+        <button id="play-again-btn">Play Again</button>
+      </div>
+    </div>
+
+    <div id="drag-ghost"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

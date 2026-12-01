@@ -1,0 +1,9 @@
+# Only track Block Blast work — everything else is user's pre-existing projects
+/*
+!/.gitignore
+!/blockblast-web/
+!/blockblast-android/
+# blockblast internals
+blockblast-android/build/
+blockblast-android/screens/
+.DS_Store
