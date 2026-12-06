@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🍖 Throw Food For Animals</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game"></div>
+
+<!-- ============ HUD ============ -->
+<div id="hud">
+
+  <!-- Top bar -->
+  <div id="topbar">
+    <div class="panel stat" id="money-panel">
+      <span class="icon">💰</span>
+      <div class="statcol">
+        <span id="hud-money">$0</span>
+        <span id="hud-income" class="sub">+$0/s</span>
+      </div>
+    </div>
+    <div class="panel stat" id="zone-panel">
+      <span class="icon">📍</span>
+      <span id="hud-zone">Starter Meadow</span>
+    </div>
+    <div class="panel stat" id="power-panel">
+      <span class="icon">💪</span>
+      <div class="statcol">
+        <span id="hud-power">Throw Power 10</span>
+        <span id="hud-power-range" class="sub">Max throw ~21m</span>
+      </div>
+    </div>
+    <div class="panel stat" id="pen-panel">
+      <span class="icon">🐾</span>
+      <div class="statcol">
+        <span id="hud-pen">Pen 0/10</span>
+        <span class="sub">animals</span>
+      </div>
+    </div>
+    <button id="btn-shop" class="panel stat btnlike">🛒 Shop <span class="key">B</span></button>
+  </div>
+
+  <!-- Crosshair -->
+  <div id="crosshair">✛</div>
+
+  <!-- Charge bar -->
+  <div id="charge-wrap">
+    <div id="charge-label">HOLD to charge throw</div>
+    <div id="charge-track"><div id="charge-bar"></div></div>
+  </div>
+
+  <!-- Training progress -->
+  <div id="train-wrap">
+    <div id="train-label">💪 TRAINING…</div>
+    <div id="train-track"><div id="train-bar"></div></div>
+  </div>
+
+  <!-- Hotbar -->
+  <div id="hotbar"></div>
+
+  <!-- Contextual hint -->
+  <div id="hint"></div>
+
+  <!-- Feed -->
+  <div id="feed"></div>
+
+  <!-- Floating world labels -->
+  <div id="labels"></div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <!-- Shop -->
+  <div id="shop" class="hidden">
+    <div id="shop-inner">
+      <div id="shop-head">
+        <h1>🛒 SHOP</h1>
+        <button id="shop-close">✕</button>
+      </div>
+      <div id="shop-money">Balance: <b id="shop-money-val">$0</b></div>
+      <h2>🍔 Food (unlock once, then pay per throw)</h2>
+      <div id="shop-foods"></div>
+      <h2>🏠 Animal Pen</h2>
+      <div id="shop-pen"></div>
+    </div>
+  </div>
+
+  <!-- Help / intro -->
+  <div id="intro">
+    <div id="intro-inner">
+      <h1>🍖 THROW FOOD FOR ANIMALS</h1>
+      <p class="tagline">Throw food as far as you can · attract & collect animals · get rich</p>
+      <div class="keys">
+        <div><b>WASD</b> move</div>
+        <div><b>Mouse drag</b> look around</div>
+        <div><b>Hold Left Mouse</b> charge food throw, <b>release</b> to throw!</div>
+        <div><b>Space</b> jump</div>
+        <div><b>1–5</b> select food</div>
+        <div><b>E</b> (hold) train at pull-up bar</div>
+        <div><b>B</b> shop</div>
+      </div>
+      <p class="small">Feed animals → they join your pen → pens pay you money every second.<br>
+      Buy better food to attract rarer animals in further zones. Train pull-ups to increase Throw Power and pass the gates.</p>
+      <button id="intro-start">▶ PLAY</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="../libs/three.min.js"></script>
+<script src="game.js"></script>
+<script src="../kotgames-badge.js"></script>
+</body>
+</html>

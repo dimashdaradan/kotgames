@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE BUTTON ROOM 3D</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="flash"></div>
+
+  <!-- ===== HUD ===== -->
+  <div id="hud">
+    <div id="topLeft">
+      <div id="doorLabel">🔒 DOOR LOCKED</div>
+      <div id="objective">🎯 Find the 3 TOP SECRET buttons</div>
+      <div id="hpRow"><span>❤️</span><div id="hpBar"><div id="hpFill"></div></div><b id="hpVal">100</b></div>
+      <div id="coinRow">🪙 <b id="coinVal">0</b> &nbsp;|&nbsp; 🍀 Luck <b id="luckVal">1</b> &nbsp;|&nbsp; 🔴 <b id="pressVal">0</b> pressed</div>
+    </div>
+
+    <div id="topRight">
+      <button id="shopBtn" title="Shop (B)">🏪 SHOP</button>
+      <button id="muteBtn" title="Sound (M)">🔊</button>
+      <button id="helpBtn" title="Help (H)">❓</button>
+    </div>
+
+    <div id="crosshair">+</div>
+    <div id="prompt"></div>
+    <div id="banner"></div>
+    <div id="ticker"></div>
+    <div id="vignette"></div>
+    <div id="pausedHint" class="hidden">🖱️ CLICK TO PLAY</div>
+
+    <!-- hotbar -->
+    <div id="hotbar"></div>
+  </div>
+
+  <!-- ===== START SCREEN ===== -->
+  <div id="startOverlay" class="overlay">
+    <h1>THE <span>BUTTON</span> ROOM <em>3D</em></h1>
+    <p class="sub">One small room. <b>50 red buttons</b> — and <b>3 TOP SECRET</b> gold-ringed ones.<br>
+    Find the <b>📷 CAMERA</b>, photograph the <b>hidden word</b> on the wall to reveal the invisible code,<br>
+    then crack the <b>🔒 SAFE</b>. The door opens for no one else.</p>
+    <div class="controls">
+      <div><b>W A S D</b> — Move &nbsp;|&nbsp; <b>Mouse</b> — Look</div>
+      <div><b>Left Click</b> — Use item / attack</div>
+      <div><b>E</b> — Press nearby button</div>
+      <div><b>F</b> — Take photo (needs 📷 Camera) &nbsp;|&nbsp; <b>P</b> — View photo</div>
+      <div><b>1–8 / Wheel</b> — Select item &nbsp;|&nbsp; <b>Space</b> — Jump</div>
+      <div><b>B</b> — Shop &nbsp;|&nbsp; <b>M</b> — Mute &nbsp;|&nbsp; <b>Esc</b> — Release mouse</div>
+    </div>
+    <p class="tip">🟡 Gold ring = TOP SECRET button. The other 50 are loot & traps.<br>The code is invisible to the naked eye — only the camera can see it.</p>
+    <button id="startBtn">ENTER THE ROOM</button>
+  </div>
+
+  <!-- ===== SHOP ===== -->
+  <div id="shopOverlay" class="overlay hidden">
+    <h1>🏪 SLOT MACHINE SHOP</h1>
+    <p class="sub">Spend 🪙 coins dropped by monsters. Upgrades are permanent.</p>
+    <div id="shopMoney">🪙 <b id="shopCoinVal">0</b></div>
+    <div id="shopGrid"></div>
+    <button id="shopCloseBtn">CLOSE (B)</button>
+  </div>
+
+  <!-- ===== HELP ===== -->
+  <div id="helpOverlay" class="overlay hidden">
+    <h1>❓ HOW TO PLAY</h1>
+    <div class="helpBody">
+      <p><b>1.</b> Walk up to any button and press <b>E</b> (or click it).</p>
+      <p><b>2.</b> Red buttons give random loot, coins, duds… or traps. 🟡 <b>GOLD-RINGED</b> buttons are the 3 TOP SECRET ones.</p>
+      <p><b>3.</b> 📷 <b>Camera button</b> — press it to get a camera.<br>🧱 <b>Wall button</b> — reveals a hidden word on the wall. Stand back, aim at it and press <b>F</b> to photograph it — the photo reveals the invisible 4-digit code (view with <b>P</b>).<br>🔒 <b>Safe button</b> — opens a keypad. Enter the code from the photo.</p>
+      <p><b>4.</b> Crack the safe → the escape door unlocks → walk into it to <b>WIN</b>.</p>
+      <p><b>5.</b> Left-click uses the selected item. Weapons break after enough uses — press more buttons for more guns!</p>
+      <p><b>6.</b> Spend 🪙 slot coins in the 🏪 Shop on item slots, revive cards, luck and armor. Upgrades are permanent.</p>
+    </div>
+    <button id="helpCloseBtn">CLOSE</button>
+  </div>
+
+  <!-- ===== DEATH / ESCAPE ===== -->
+  <div id="endOverlay" class="overlay hidden">
+    <h1 id="endTitle">YOU DIED</h1>
+    <p id="endStats"></p>
+    <div id="endBtns">
+      <button id="retryBtn">NEW RUN</button>
+      <button id="continueBtn" class="hidden">KEEP SURVIVING ▶</button>
+    </div>
+  </div>
+
+  <!-- ===== PHOTO VIEWER ===== -->
+  <div id="photoOverlay" class="overlay hidden">
+    <h1>📸 PHOTO</h1>
+    <div id="polaroid">
+      <div id="photoShot">
+        <div id="photoWord">HACK</div>
+        <div id="photoCode">CODE: <b>????</b></div>
+        <div id="photoStamp">SEC-CAM 04 · 03:47 AM · MOTION DETECTED</div>
+      </div>
+    </div>
+    <p class="tip">The invisible ink only shows on camera. Remember these digits…</p>
+    <button id="photoCloseBtn">CLOSE (P)</button>
+  </div>
+
+  <!-- ===== SAFE KEYPAD ===== -->
+  <div id="keypadOverlay" class="overlay hidden">
+    <h1>🔒 SAFE</h1>
+    <div id="keypadBox">
+      <div id="keypadDisplay">— — — —</div>
+      <div id="keypadMsg">&nbsp;</div>
+      <div id="keypadGrid"></div>
+    </div>
+    <button id="keypadCloseBtn">WALK AWAY</button>
+  </div>
+
+  <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
+  <script src="game.js?v=16"></script>
+<script src="../kotgames-badge.js"></script>
+</body>
+</html>

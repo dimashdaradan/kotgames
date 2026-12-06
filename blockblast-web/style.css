@@ -28,7 +28,7 @@ body {
   color: var(--text);
   user-select: none;
   -webkit-user-select: none;
-  touch-action: manipulation;
+  touch-action: none;
   overflow: hidden;
 }
 
@@ -304,6 +304,7 @@ textarea { height: 64px; font-size: 11px; word-break: break-all; resize: none; }
 .piece {
   display: grid; gap: 3px;
   cursor: grab;
+  touch-action: none;
   filter: drop-shadow(0 4px 4px rgba(0,0,0,.4));
   transition: transform .15s ease, opacity .15s;
 }
@@ -395,4 +396,17 @@ textarea { height: 64px; font-size: 11px; word-break: break-all; resize: none; }
 @media (max-height: 660px) {
   :root { --cell: 33px; --mini-cell: 13px; }
   .slot, #tray { min-height: 80px; height: 80px; }
+}
+/* compact duel layout: both boards + tray must fit small screens */
+@media (max-height: 700px) and (orientation: portrait) {
+  #screen-game.duel { --cell: 30px; --mini-cell: 10px; }
+  #screen-game.duel .slot, #screen-game.duel #tray { min-height: 62px; height: 62px; }
+  #screen-game.duel #opp-tray { display: none; }
+  #screen-game.duel #board-frame { padding: 8px; }
+  #screen-game.duel .score-box { padding: 4px 10px; }
+  #screen-game.duel .score-box span:nth-child(2) { font-size: 19px; }
+}
+@media (max-height: 560px) {
+  #screen-game.duel { --cell: 26px; --mini-cell: 9px; }
+  #screen-game.duel .slot, #screen-game.duel #tray { min-height: 52px; height: 52px; }
 }

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minecraft JS — 3D Voxel World</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div id="crosshair"></div>
+  <div id="mine-progress"><div id="mine-bar"></div></div>
+  <div id="info"></div>
+  <div id="toast"></div>
+  <div id="stats">
+    <div id="armor"></div>
+    <div id="hearts"></div>
+    <div id="hunger"></div>
+  </div>
+  <div id="hotbar"></div>
+</div>
+
+<div id="sleep-overlay"></div>
+
+<!-- ===== INVENTORY / CRAFTING ===== -->
+<div id="inv-panel" class="hidden">
+  <div class="inv-head">
+    <h2 id="inv-title">Inventory</h2>
+    <div class="inv-tabs">
+      <button id="tab-items" class="active">Items</button>
+      <button id="tab-craft">Craft</button>
+    </div>
+    <button id="inv-close">✕</button>
+  </div>
+  <div id="inv-body"></div>
+</div>
+
+<div id="water-overlay"></div>
+<div id="damage-overlay"></div>
+<div id="vignette"></div>
+
+<!-- ===== MAIN MENU (first screen) ===== -->
+<div id="menu">
+  <div class="menu-inner">
+    <h1 class="logo">MINECRAFT&nbsp;JS</h1>
+    <p class="splash" id="splash">Now with LAN multiplayer!</p>
+
+    <div class="menu-buttons">
+      <button class="mc-btn" id="btn-survival">
+        <span class="mc-btn-icon">❤</span> Survival
+      </button>
+      <button class="mc-btn" id="btn-creative">
+        <span class="mc-btn-icon">✦</span> Creative
+      </button>
+      <button class="mc-btn" id="btn-lan">
+        <span class="mc-btn-icon">⇄</span> LAN Multiplayer
+      </button>
+    </div>
+
+    <!-- LAN join panel -->
+    <div id="lan-panel" class="hidden">
+      <h2>Join LAN World</h2>
+      <label>Your name <input id="lan-name" maxlength="16" placeholder="Steve"></label>
+      <label>Room code <input id="lan-room" maxlength="16" value="world" placeholder="world"></label>
+      <label>Server address <input id="lan-host" placeholder="192.168.1.10:8765"></label>
+      <p class="lan-hint">Run <b>ruby server.rb</b> on one computer, then everyone on the
+        same Wi-Fi joins here. Leave address empty to use this page's own server.</p>
+      <div class="lan-actions">
+        <button class="mc-btn small" id="btn-lan-connect">Connect</button>
+        <button class="mc-btn small" id="btn-lan-back">Back</button>
+      </div>
+      <p id="lan-status"></p>
+    </div>
+
+    <div class="controls" id="menu-controls">
+      <div><span class="key">W A S D</span> Move</div>
+      <div><span class="key">Space</span> Jump / Swim up</div>
+      <div><span class="key">Ctrl / 2×W</span> Sprint</div>
+      <div><span class="key">Shift</span> Sneak (won't fall off edges)</div>
+      <div><span class="key">Mouse R</span> Place / eat / doors / use block</div>
+      <div><span class="key">Armor</span> Craft a chestplate, right-click to wear</div>
+      <div><span class="key">Mouse L</span> Break (hold) / hit mobs</div>
+      <div><span class="key">Bow</span> Hold RMB to draw, release to fire</div>
+      <div><span class="key">Mouse M</span> Pick block</div>
+      <div><span class="key">E / I / Tab</span> Inventory</div>
+      <div><span class="key">C</span> Crafting (near Workbench)</div>
+      <div><span class="key">1–9 / Wheel</span> Select slot</div>
+      <div><span class="key">F</span> Fly (Creative only)</div>
+      <div><span class="key">R</span> Return to spawn</div>
+      <div><span class="key">Esc</span> Pause</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAUSE ===== -->
+<div id="pause" class="hidden">
+  <h1>GAME&nbsp;PAUSED</h1>
+  <p class="pulse">Click anywhere to resume</p>
+  <button class="mc-btn small" id="btn-quit">Quit to Menu</button>
+</div>
+
+<!-- ===== DEATH ===== -->
+<div id="death" class="hidden">
+  <h1>YOU&nbsp;DIED!</h1>
+  <p id="death-cause" class="pulse"></p>
+  <div class="menu-buttons">
+    <button class="mc-btn" id="btn-respawn">Respawn</button>
+    <button class="mc-btn" id="btn-death-menu">Main Menu</button>
+  </div>
+</div>
+
+<script src="../libs/three.min.js"></script>
+<script src="game.js?v=20"></script>
+<script src="../kotgames-badge.js"></script>
+</body>
+</html>

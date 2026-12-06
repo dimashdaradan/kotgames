@@ -98,14 +98,13 @@ const Net = (() => {
     switch (msg.t) {
       case "welcome": {
         lan.peerName = msg.name || "Соперник";
-        lan.myRole = "B";
+        lan.myRole = "B"; // only the host sends "welcome"
         lan.active = true;
         Lobby.onConnected(true);
         G.startLan("B", { seedA: msg.seedA, seedB: msg.seedB }, lan.peerName);
         break;
       }
       case "start": {
-        if (lan.myRole !== "B") break;
         G.startLan("B", { seedA: msg.seedA, seedB: msg.seedB }, lan.peerName);
         break;
       }
@@ -138,6 +137,7 @@ const Net = (() => {
 
   /* ---------- bridge event entry point (called from Java) ---------- */
   function bridgeEvent(json) {
+    console.log("[bb] net event: " + json);
     let ev;
     try { ev = JSON.parse(json); } catch (_) { return; }
     switch (ev.ev) {
@@ -173,7 +173,10 @@ const Net = (() => {
         Lobby.setStatus("Ошибка: " + (ev.message || "неизвестно"));
         break;
       case "message":
-        try { handleMessage(JSON.parse(ev.data)); } catch (_) {}
+        try {
+          const data = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data;
+          handleMessage(data);
+        } catch (e) { console.warn("[bb] bad message: " + e); }
         break;
     }
   }
@@ -273,10 +276,14 @@ const Lobby = (() => {
 
   function connectByIp() {
     saveName();
-    const ip = el("manual-ip").value.trim();
+    let ip = el("manual-ip").value.trim();
     if (!ip) { setStatus("Введите IP адрес"); return; }
-    setStatus("Подключаемся к " + ip + "…");
-    window.BlockBlastBridge.connect(ip, 47477, myName);
+    let port = 47477;
+    const m = ip.match(/^(.+):(\d+)$/);
+    if (m) { ip = m[1]; port = Number(m[2]); }
+    setStatus("Подключаемся к " + ip + ":" + port + "…");
+    if (Net.hasBridge()) window.BlockBlastBridge.connect(ip, port, myName);
+    else setStatus("Прямое подключение доступно в Android-приложении");
   }
 
   function onConnected(isClient) {

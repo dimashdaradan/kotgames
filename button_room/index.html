@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE BUTTON ROOM</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- ===== HUD ===== -->
+  <div id="hud">
+    <div id="topLeft">
+      <div id="moneyLabel">💵 $<span id="moneyVal">0</span></div>
+      <div id="statsRow">
+        <span>🍀 Luck <b id="luckVal">1</b></span>
+        <span>💰 Fortune <b id="fortuneVal">x1</b></span>
+        <span>🛡️ <b id="shieldVal">0</b></span>
+        <span>🔴 Buttons <b id="buttonCount">0</b></span>
+      </div>
+    </div>
+    <div id="topRight">
+      <button id="shopBtn" title="Shop (B)">🏪 SHOP</button>
+      <button id="muteBtn" title="Sound (M)">🔊</button>
+      <button id="helpBtn" title="Help (H)">❓</button>
+    </div>
+    <div id="banner"></div>
+    <div id="ticker"></div>
+  </div>
+
+  <!-- ===== START SCREEN ===== -->
+  <div id="startOverlay" class="overlay">
+    <h1>THE <span>BUTTON</span> ROOM</h1>
+    <p class="sub">A room full of mysterious buttons.<br>Press them. Get <b>rich</b>. Get <b>hurt</b>. Get <b>richer</b>.</p>
+    <div class="controls">
+      <div><b>W A S D / Arrows</b> — Move</div>
+      <div><b>E / Space</b> — Press nearby button</div>
+      <div><b>Click a button</b> — Press it too</div>
+      <div><b>B</b> — Shop &nbsp;|&nbsp; <b>M</b> — Mute</div>
+    </div>
+    <p class="tip">🟢 Green = safe cash · 🔵 Blue = more cash · 🟣 Purple = BIG cash<br>🟡 Gold = JACKPOT?! · 🔴 Red = cursed… probably a trap 💀</p>
+    <button id="startBtn">ENTER THE ROOM</button>
+  </div>
+
+  <!-- ===== SHOP ===== -->
+  <div id="shopOverlay" class="overlay hidden">
+    <h1>🏪 BUTTON SHOP</h1>
+    <p class="sub">Spend your cash. The room grows. The chaos grows.</p>
+    <div id="shopMoney">💵 $<b id="shopMoneyVal">0</b></div>
+    <div id="shopGrid"></div>
+    <button id="shopCloseBtn">CLOSE (B)</button>
+  </div>
+
+  <!-- ===== HELP ===== -->
+  <div id="helpOverlay" class="overlay hidden">
+    <h1>❓ HOW TO PLAY</h1>
+    <div class="helpBody">
+      <p><b>1.</b> Walk to any button pad and press <b>E</b> (or click it).</p>
+      <p><b>2.</b> Each press gives a RANDOM result: cash, boosts, weird events… or disasters.</p>
+      <p><b>3.</b> Rarer buttons (color-coded) give bigger rewards — and bigger risks.</p>
+      <p><b>4.</b> Buttons respawn after a short cooldown. Higher rarity = longer respawn.</p>
+      <p><b>5.</b> Spend cash in the 🏪 Shop: more buttons, luck 🍀, fortune 💰, shields 🛡️, speed 👟.</p>
+      <p><b>6.</b> Your cash and upgrades are <b>saved automatically</b>.</p>
+      <p class="tip">Cursed red buttons can blow up, steal your money, summon lava… or drop a MASSIVE jackpot. Risk it?</p>
+    </div>
+    <button id="helpCloseBtn">CLOSE</button>
+  </div>
+
+  <script src="game.js?v=2"></script>
+<script src="../kotgames-badge.js"></script>
+</body>
+</html>

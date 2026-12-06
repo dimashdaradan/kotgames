@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STANDOFF 2 — Web Shooter</title>
+<!-- self-contained: Three.js bundled locally, font uses the system stack (fully offline capable) -->
+<link rel="stylesheet" href="style.css?v=20261110a">
+</head>
+<body>
+
+<div id="game-container">
+  <canvas id="radar"></canvas>
+  <div id="crosshair">
+    <span class="ch top"></span><span class="ch bottom"></span>
+    <span class="ch left"></span><span class="ch right"></span>
+    <span class="ch dot"></span>
+  </div>
+  <div id="hitmarker"></div>
+
+  <div id="hud">
+    <div id="hud-left">
+      <div id="health-bar"><div id="health-fill"></div></div>
+      <div id="health-text">100</div>
+      <div class="hud-label" id="armor-label">ARMOR</div>
+      <div id="armor-bar"><div id="armor-fill"></div></div>
+    </div>
+    <div id="hud-right">
+      <div id="weapon-name">AKR | Assault</div>
+      <div id="ammo"><span id="ammo-mag">30</span><span class="ammo-sep">/</span><span id="ammo-res">90</span></div>
+      <div id="reload-hint">RELOADING...</div>
+    </div>
+  </div>
+
+  <div id="top-bar">
+    <div id="wave-info">WAVE <span id="wave-num">1</span></div>
+    <div id="score-info">SCORE <span id="score-num">0</span></div>
+    <div id="ac-badge" style="display:none">🛡 SECURE</div>
+  </div>
+  <div id="killfeed"></div>
+
+  <div id="damage-vignette"></div>
+  <div id="blood-overlay"></div>
+</div>
+
+<button id="btn-profile" title="Profile">👤 OPERATOR</button>
+<button id="btn-settings" title="Settings">⚙️</button>
+<div id="money-chip">Ⓜ <span id="money-val">0</span></div>
+
+<!-- ============ TOUCH CONTROLS (on-screen phone buttons) ============ -->
+<div id="touch-ui" class="hidden">
+  <div id="joy-zone" data-tb="joy"><div id="joy-knob"></div></div>
+  <button class="tbtn tb-fire" data-tb="fire">🔥<span>FIRE</span></button>
+  <button class="tbtn tb-jump" data-tb="jump">⤒<span>JUMP</span></button>
+  <button class="tbtn tb-reload" data-tb="reload">⟳<span>RELOAD</span></button>
+  <button class="tbtn tb-ads" data-tb="ads">🎯<span>AIM</span></button>
+  <button class="tbtn tb-swap" data-tb="swap">⇄<span>SWAP</span></button>
+  <button class="tbtn tb-pause" data-tb="pause">⏸<span>MENU</span></button>
+</div>
+<div id="customize-hint" class="hidden">
+  <span>📱 Drag any button to move it</span>
+  <button id="btn-customize-done">✔ DONE</button>
+  <button id="btn-customize-reset" class="ghost" style="width:auto; display:inline-block; padding:8px 14px; margin-top:0;">RESET</button>
+</div>
+
+<!-- ============ SHOP MODAL ============ -->
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modal-title">STORE</h3>
+      <button id="modal-close">✕</button>
+    </div>
+    <div id="modal-msg"></div>
+    <div id="modal-items" class="items-grid"></div>
+    <div id="modal-promo" style="display:none">
+      <p class="promo-note">A promocode unlocks an exclusive premium knife. Codes are given out by the developer only.</p>
+      <div class="promo-row">
+        <input id="promo-input" maxlength="32" placeholder="ENTER CODE" autocomplete="off" spellcheck="false">
+        <button id="btn-promo-apply">APPLY</button>
+      </div>
+    </div>
+
+    <div id="modal-settings" style="display:none">
+      <div class="set-section">
+        <div class="set-title">⌨️ COMPUTER KEYBOARD</div>
+        <div class="key-table">
+          <b>W A S D</b><span>move / strafe</span>
+          <b>SHIFT</b><span>sprint (hold with W)</span>
+          <b>SPACE</b><span>jump onto crates</span>
+          <b>F / LMB</b><span>fire (hold for auto)</span>
+          <b>E / RMB</b><span>aim down sights (hold)</span>
+          <b>R</b><span>reload</span>
+          <b>1 / 2 / 3</b><span>rifle / pistol / knife</span>
+          <b>ESC</b><span>pause</span>
+        </div>
+      </div>
+      <div class="set-section">
+        <div class="set-title">📱 PHONE BUTTONS (TOUCH SCREEN)</div>
+        <div class="set-row"><span>On-screen controls (joystick + buttons)</span><button id="btn-touch-toggle">AUTO</button></div>
+        <div class="set-row"><span>Customize button positions</span><button id="btn-touch-customize">CUSTOMIZE</button></div>
+        <div class="set-row"><span>Restore default layout</span><button id="btn-touch-reset">RESET</button></div>
+        <p class="promo-note">Left thumb: square joystick to move. Right thumb: drag empty screen space to aim. Buttons: FIRE / JUMP / RELOAD / AIM / SWAP. On phones the controls turn on automatically.</p>
+      </div>
+      <div class="set-section">
+        <div class="set-title">🛡 AI SECURE (ANTICHEAT)</div>
+        <p class="promo-note">Active on the LAN server for every player: speed-hack clamp (max ~16 m/s movement — teleporting is frozen each tick), flying clamp (max height) and damage validation (per-shot damage is capped). Violations are logged with the player id. Toggle here only hides the badge.</p>
+        <div class="set-row"><span>Status</span><span class="okbadge" id="anticheat-status">ON — enforced by server</span></div>
+        <div class="set-row"><span>Show badge in game</span><button id="btn-ac-badge">HIDE</button></div>
+      </div>
+    </div>
+
+    <div id="modal-maps" style="display:none">
+      <p class="promo-note" style="margin-bottom:14px">Pick your battlefield. It also becomes your multiplayer map choice.</p>
+      <div id="map-cards" class="items-grid"></div>
+    </div>
+
+    <div id="modal-profile" style="display:none">
+      <div class="profile-app">
+        <div class="prow-avatar" id="prof-avatar">P</div>
+        <div class="prow-main">
+          <div class="set-title">👤 OPERATOR ACCOUNT</div>
+          <p class="promo-note">Your name shows above your character on other players' screens. It stays on this device only — nothing is sent anywhere except your room roster.</p>
+          <div class="prow-label">OPERATOR NAME</div>
+          <input id="prof-name" maxlength="14" placeholder="e.g. GhostHunter" autocomplete="off" spellcheck="false">
+          <div id="prof-locked">
+            <div class="prow-label">CURRENT PASSWORD</div>
+            <input id="prof-old" type="password" maxlength="24" placeholder="Enter to change details">
+          </div>
+          <div class="prow-2col">
+            <div>
+              <div class="prow-label">NEW PASSWORD</div>
+              <input id="prof-new" type="password" maxlength="24" placeholder="optional">
+            </div>
+            <div>
+              <div class="prow-label">CONFIRM PASSWORD</div>
+              <input id="prof-confirm" type="password" maxlength="24" placeholder="repeat">
+            </div>
+          </div>
+          <div class="prow-actions">
+            <button id="btn-profile-save">💾 SAVE PROFILE</button>
+            <button id="btn-profile-clear" class="ghost">🔓 REMOVE PASSWORD</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-mp" style="display:none">
+      <div id="mp-found" style="display:none">
+        <div class="inv-section-title">📡 FOUND ON YOUR WI-FI (tap to connect)</div>
+        <div id="mp-found-list"></div>
+      </div>
+      <p class="promo-note">Play with everyone on the same Wi-Fi: one player hosts a room, others join with the room code (or the shared link). Matchmaking needs internet once — the actual fight goes directly device-to-device over your Wi-Fi.</p>
+      <div id="mp-lanhost" style="display:none">
+        <div class="prow-label">GAME SERVER ON YOUR WI-FI (ip:port — shown on the PC button screen)</div>
+        <div class="promo-row"><input id="mp-lanhost-input" maxlength="40" placeholder="e.g. 192.168.10.39:8767"><button id="btn-mp-lanhost">SAVE</button></div>
+      </div>
+      <div id="mp-status" style="color:#ffd166; margin:10px 0; min-height:22px;">Idle</div>
+      <div class="promo-row">
+        <input id="mp-room" maxlength="10" placeholder="ROOM CODE (e.g. K7X2QA)" autocomplete="off" spellcheck="false">
+        <button id="btn-mp-join">JOIN</button>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:10px;">
+        <button id="btn-mp-host" style="flex:1">/// HOST NEW ROOM</button>
+      </div>
+      <div id="mp-roominfo" style="margin-top:16px; display:none">
+        <div class="inv-section-title">ROOM <span id="mp-code" style="color:#ffd166; font-weight:700;"></span></div>
+        <div style="font-size:14px;color:#8a94a0; margin:6px 0;">Players here: <b id="mp-count" style="color:#e8e6e3">1</b></div>
+        <div id="mp-maprow" style="margin:6px 0 10px;">
+          <div class="inv-section-title" style="margin:0 0 6px;">ROOM MAP <span style="color:#77808a">(everyone follows the first player who joined)</span></div>
+          <button class="mapmini" data-map="sandstone">SANDSTONE</button>
+          <button class="mapmini" data-map="breeze">BREEZE</button>
+          <button class="mapmini" data-map="training">TRAINING</button>
+        </div>
+        <div style="font-size:12.5px;color:#77808a; word-break:break-all; margin:6px 0; line-height:1.6;">Send this link to friends on your Wi-Fi:<br><span id="mp-share" style="color:#9db6ff"></span></div>
+        <button id="btn-mp-enter" style="width:100%">▶&nbsp; ENTER MATCH</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MAIN MENU ============ -->
+<div id="menu" class="overlay in-menu-flow">
+  <div class="menu-left">
+    <h1>STANDOFF<span>2</span></h1>
+    <p class="subtitle">TACTICAL WEB SHOOTER · WEB EDITION</p>
+    <div class="menu-buttons">
+      <button class="store-btn" id="btn-play">▶&nbsp; PLAY</button>
+      <button class="store-btn secondary" id="btn-gun-store">🔫&nbsp; GUN STORE</button>
+      <button class="store-btn secondary" id="btn-promo">🎟️&nbsp; ENTER PROMOCODE</button>
+      <button class="store-btn secondary" id="btn-skin-store">🧍&nbsp; SKIN STORE</button>
+      <button class="store-btn secondary" id="btn-inventory">🎒&nbsp; INVENTORY</button>
+      <button class="store-btn secondary" id="btn-multiplayer">🌐&nbsp; MULTIPLAYER (LAN)</button>
+    </div>
+    <p class="tip">Clear waves to earn Ⓜ money. Spend it in the stores.<br>
+    Trackpad: <b>F</b> fire · <b>E</b> aim · <b>R</b> reload · <b>1/2/3</b> weapons<br>
+    <span id="menu-operator">👤 operator: not set</span><br>
+    <span style="opacity:.55">build 20261110b</span></p>
+  </div>
+</div>
+
+<!-- ============ TEAM SELECT (app screen) ============ -->
+<div id="team-screen" class="overlay hidden">
+  <div class="team-head">
+    <h2>CHOOSE YOUR TEAM</h2>
+    <p class="subtitle" id="team-mapname">MAP: —</p>
+  </div>
+  <div class="team-wrap">
+    <div class="team-card thief" id="team-thief">
+      <div class="tbadge">🥷</div>
+      <div class="tname">THIEF</div>
+      <div class="tdesc">Dark ops — rob the bank, stay in shadows</div>
+      <button>JOIN THIEF</button>
+    </div>
+    <div class="team-vs">VS</div>
+    <div class="team-card police" id="team-police">
+      <div class="tbadge">👮</div>
+      <div class="tname">POLICE</div>
+      <div class="tdesc">Squad duty — armor and heavy support</div>
+      <button>JOIN POLICE</button>
+    </div>
+  </div>
+  <p class="tip">5 vs 5 with AI bots · first team to <b>10</b> eliminations wins · team respawns after each elimination</p>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <div class="menu-box small">
+    <h2>PAUSED</h2>
+    <button id="btn-resume">RESUME</button>
+    <button id="btn-pause-map" class="ghost" style="margin-top:6px;">🗺 CHANGE MAP</button>
+    <button id="btn-pause-settings" class="ghost" style="margin-top:6px;">⚙ SETTINGS</button>
+    <button id="btn-pause-menu" class="ghost">MAIN MENU</button>
+  </div>
+</div>
+
+<div id="death" class="overlay hidden">
+  <div class="menu-box">
+    <h2 class="red">YOU DIED</h2>
+    <div class="stats">
+      <div><span class="stat-label">Score</span><span id="death-score">0</span></div>
+      <div><span class="stat-label">Kills</span><span id="death-kills">0</span></div>
+      <div><span class="stat-label">Wave</span><span id="death-wave">1</span></div>
+      <div><span class="stat-label">Accuracy</span><span id="death-acc">0%</span></div>
+      <div><span class="stat-label">Money</span><span id="death-money">0 Ⓜ</span></div>
+    </div>
+    <button id="btn-restart">PLAY AGAIN</button>
+    <button id="btn-menu" class="ghost">MAIN MENU</button>
+  </div>
+</div>
+
+<script src="libs/three.min.js"></script>
+<script src="lanhost.js"></script>
+<script src="game.js?v=20261110b"></script>
+</body>
+</html>

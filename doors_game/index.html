@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE HALLWAYS — a doors horror game</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- permanent atmosphere overlays -->
+<div id="vignette"></div>
+<div id="danger"></div>
+<div id="hideOverlay"></div>
+<div id="flash"></div>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="doorLabel">DOOR 1 / 50</div>
+  <div id="crosshair"></div>
+  <div id="prompt"></div>
+  <div id="hint"></div>
+  <div id="controlsHint">WASD move &nbsp;·&nbsp; SHIFT sprint &nbsp;·&nbsp; C crouch &nbsp;·&nbsp; E interact &nbsp;·&nbsp; F flashlight</div>
+</div>
+
+<!-- main menu -->
+<div id="menu" class="screen">
+  <div class="menuBox">
+    <h1 class="title">THE&nbsp;HALLWAYS</h1>
+    <p class="subtitle">a browser horror inspired by DOORS</p>
+    <p class="lore">Somewhere behind that first door, something is waiting.<br>
+      Open 50 doors. When the lights flicker — hide.</p>
+    <div class="controls">
+      <div><b>WASD</b><span>move</span></div>
+      <div><b>MOUSE</b><span>look</span></div>
+      <div><b>SHIFT</b><span>sprint</span></div>
+      <div><b>C</b><span>crouch</span></div>
+      <div><b>E</b><span>open doors · hide in closets</span></div>
+      <div><b>F</b><span>flashlight</span></div>
+    </div>
+    <button id="playBtn">ENTER THE HALLWAYS</button>
+    <p class="foot">headphones recommended · fan-made tribute, not affiliated with Roblox or LSPLASH</p>
+  </div>
+</div>
+
+<!-- pause -->
+<div id="pause" class="screen hidden">
+  <div class="menuBox small">
+    <h2>PAUSED</h2>
+    <p>click to continue</p>
+  </div>
+</div>
+
+<!-- death -->
+<div id="death" class="screen hidden">
+  <div class="menuBox small deathBox">
+    <h2 class="deathTitle">YOU DIED</h2>
+    <p class="cause">killed by <span id="deathCause">RUSH</span></p>
+    <p class="stat">you reached <span id="deathDoor">Door 1</span></p>
+    <button id="restartBtn">TRY AGAIN</button>
+  </div>
+</div>
+
+<!-- win -->
+<div id="win" class="screen hidden">
+  <div class="menuBox small winBox">
+    <h2 class="winTitle">YOU ESCAPED</h2>
+    <p class="stat">all <span id="winDoor">50</span> doors behind you</p>
+    <button id="winRestartBtn">PLAY AGAIN</button>
+  </div>
+</div>
+
+<script type="module" src="game.js"></script>
+<script src="../kotgames-badge.js"></script>
+</body>
+</html>

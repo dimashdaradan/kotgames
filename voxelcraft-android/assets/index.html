@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>VoxelCraft — Minecraft-style 3D Sandbox</title>
+<link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+  <div id="game"></div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div id="crosshair"><span class="ch-h"></span><span class="ch-v"></span></div>
+    <div id="debug" class="hidden"></div>
+    <div id="hearts"></div>
+    <div id="hotbar"></div>
+    <div id="tint"></div>
+    <div id="toast"></div>
+    <div id="dmg-flash"></div>
+  </div>
+
+  <!-- touch controls -->
+  <div id="touch-look"></div>
+  <div id="touch-ui">
+    <div id="joy-zone"><div id="joy-base"></div><div id="joy-knob"></div></div>
+    <button class="tc-btn" id="tc-jump">⤒</button>
+    <button class="tc-btn" id="tc-break">⛏</button>
+    <button class="tc-btn" id="tc-place">🧱</button>
+    <button class="tc-btn" id="tc-inv">🎒</button>
+    <button class="tc-btn" id="tc-fly">🕊</button>
+    <button class="tc-btn" id="tc-menu">☰</button>
+  </div>
+  <div id="touch-banner">
+    <span>Перетащи кнопки, затем нажми Готово</span>
+    <button id="touch-reset">Сброс</button>
+    <button id="touch-done">Готово</button>
+  </div>
+
+  <!-- inventory (E) -->
+  <div id="inventory"></div>
+
+  <!-- menu overlay (built by menu.js) -->
+  <div id="overlay"></div>
+
+  <!-- death screen -->
+  <div id="death-screen" class="hidden">
+    <div class="death-card">
+      <h1>ВЫ УМЕРЛИ</h1>
+      <button id="respawn-btn">Возродиться</button>
+      <button id="death-menu">В главное меню</button>
+    </div>
+  </div>
+
+  <script>
+    window.onerror = function (msg, src, line, col) {
+      try { AndroidHost.log('JS ERROR: ' + msg + ' @' + (src || '') + ':' + line); } catch (e) { }
+      return false;
+    };
+    window.addEventListener('unhandledrejection', function (e) {
+      try { AndroidHost.log('PROMISE REJECT: ' + e.reason); } catch (err) { }
+    });
+    console.log('VCBOOT: head script run');
+    document.documentElement.style.background = '#00ff00';
+    setTimeout(function () {
+      document.body.style.background = '#00ff00';
+      console.log('VCBOOT: timer fired, readyState=' + document.readyState + ', scripts=' + document.scripts.length);
+    }, 300);
+    window.addEventListener('DOMContentLoaded', function () {
+      try { console.log('VCBOOT: DOM ready, overlay children=' + document.getElementById('overlay').children.length); } catch (e) { }
+    });
+    window.addEventListener('load', function () {
+      try {
+        AndroidHost.log('PAGE LOADED, menu cards: ' + document.getElementById('overlay').children.length);
+        console.log('VCBOOT: window load OK, overlay=' + document.getElementById('overlay').children.length);
+      } catch (e) { console.log('VCBOOT: load handler err ' + e.message); }
+    });
+  </script>
+  <script src="js/lib/three.min.js?v=2"></script>
+  <script src="js/noise.js?v=2"></script>
+  <script src="js/textures.js?v=5"></script>
+  <script src="js/catalog_1.js?v=2"></script>
+  <script src="js/catalog_2.js?v=2"></script>
+  <script src="js/catalog_3.js?v=2"></script>
+  <script src="js/catalog_4.js?v=2"></script>
+  <script src="js/catalog_5.js?v=2"></script>
+  <script src="js/catalog_6.js?v=2"></script>
+  <script src="js/world.js?v=8"></script>
+  <script src="js/inventory.js?v=8"></script>
+  <script src="js/invui.js?v=8"></script>
+  <script src="js/redstone.js?v=3"></script>
+  <script src="js/mobs.js?v=8"></script>
+  <script src="js/menu.js?v=6"></script>
+  <script src="js/player.js?v=6"></script>
+  <script src="js/main.js?v=20"></script>
+<script src="kotgames-badge.js"></script>
+</body>
+</html>

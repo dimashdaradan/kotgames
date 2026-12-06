@@ -1,9 +1,26 @@
-# Only track Block Blast work — everything else is user's pre-existing projects
-/*
-!/.gitignore
-!/blockblast-web/
-!/blockblast-android/
-# blockblast internals
-blockblast-android/build/
-blockblast-android/screens/
+# Android SDK / build junk (huge — never commit)
+~/
+
+# Build intermediates (but KEEP the finished .apk files the site links to)
+android/build/*
+!android/build/SHERIFGUN1.apk
+!android/build/VoxelCraft.apk
+android-app/build/
+android-app/app/build/
+android-app/.gradle/
+*.apk.idsig
+blockblast-android/build/*
+!blockblast-android/build/BlockBlast.apk
+
+# Local data & secrets
+kotgames_data.json
+kotgames_data.json.tmp
+
+# OS noise
 .DS_Store
+Thumbs.db
+
+# Test scratch
+test_kotgames_api.py
+.env
+.env.*

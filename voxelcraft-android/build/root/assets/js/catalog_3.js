@@ -1,0 +1,268 @@
+/* ============ Creative catalog — part 3 ============ */
+'use strict';
+const CATALOG_P3 = `
+Белая керамика|minecraft:white_terracotta
+Оранжевая керамика|minecraft:orange_terracotta
+Пурпурная керамика|minecraft:magenta_terracotta
+Голубая керамика|minecraft:light_blue_terracotta
+Жёлтая керамика|minecraft:yellow_terracotta
+Лаймовая керамика|minecraft:lime_terracotta
+Розовая керамика|minecraft:pink_terracotta
+Серая керамика|minecraft:gray_terracotta
+Светло-серая керамика|minecraft:light_gray_terracotta
+Бирюзовая керамика|minecraft:cyan_terracotta
+Фиолетовая керамика|minecraft:purple_terracotta
+Синяя керамика|minecraft:blue_terracotta
+Коричневая керамика|minecraft:brown_terracotta
+Зелёная керамика|minecraft:green_terracotta
+Красная керамика|minecraft:red_terracotta
+Чёрная керамика|minecraft:black_terracotta
+Барьер|minecraft:barrier
+Свет|minecraft:light
+Сноп сена|minecraft:hay_block
+Белый ковёр|minecraft:white_carpet
+Оранжевый ковёр|minecraft:orange_carpet
+Пурпурный ковёр|minecraft:magenta_carpet
+Голубой ковёр|minecraft:light_blue_carpet
+Жёлтый ковёр|minecraft:yellow_carpet
+Лаймовый ковёр|minecraft:lime_carpet
+Розовый ковёр|minecraft:pink_carpet
+Серый ковёр|minecraft:gray_carpet
+Светло-серый ковёр|minecraft:light_gray_carpet
+Бирюзовый ковёр|minecraft:cyan_carpet
+Фиолетовый ковёр|minecraft:purple_carpet
+Синий ковёр|minecraft:blue_carpet
+Коричневый ковёр|minecraft:brown_carpet
+Зелёный ковёр|minecraft:green_carpet
+Красный ковёр|minecraft:red_carpet
+Чёрный ковёр|minecraft:black_carpet
+Терракота|minecraft:terracotta
+Плотный лёд|minecraft:packed_ice
+Тропинка|minecraft:dirt_path
+Подсолнух|minecraft:sunflower
+Сирень|minecraft:lilac
+Розовый куст|minecraft:rose_bush
+Пион|minecraft:peony
+Высокая трава|minecraft:tall_grass
+Раскидистый папоротник|minecraft:large_fern
+Белое стекло|minecraft:white_stained_glass
+Оранжевое стекло|minecraft:orange_stained_glass
+Пурпурное стекло|minecraft:magenta_stained_glass
+Голубое стекло|minecraft:light_blue_stained_glass
+Жёлтое стекло|minecraft:yellow_stained_glass
+Лаймовое стекло|minecraft:lime_stained_glass
+Розовое стекло|minecraft:pink_stained_glass
+Серое стекло|minecraft:gray_stained_glass
+Светло-серое стекло|minecraft:light_gray_stained_glass
+Бирюзовое стекло|minecraft:cyan_stained_glass
+Фиолетовое стекло|minecraft:purple_stained_glass
+Синее стекло|minecraft:blue_stained_glass
+Коричневое стекло|minecraft:brown_stained_glass
+Зелёное стекло|minecraft:green_stained_glass
+Красное стекло|minecraft:red_stained_glass
+Чёрное стекло|minecraft:black_stained_glass
+Белая стеклянная панель|minecraft:white_stained_glass_pane
+Оранжевая стеклянная панель|minecraft:orange_stained_glass_pane
+Пурпурная стеклянная панель|minecraft:magenta_stained_glass_pane
+Голубая стеклянная панель|minecraft:light_blue_stained_glass_pane
+Жёлтая стеклянная панель|minecraft:yellow_stained_glass_pane
+Лаймовая стеклянная панель|minecraft:lime_stained_glass_pane
+Розовая стеклянная панель|minecraft:pink_stained_glass_pane
+Серая стеклянная панель|minecraft:gray_stained_glass_pane
+Светло-серая стеклянная панель|minecraft:light_gray_stained_glass_pane
+Бирюзовая стеклянная панель|minecraft:cyan_stained_glass_pane
+Фиолетовая стеклянная панель|minecraft:purple_stained_glass_pane
+Синяя стеклянная панель|minecraft:blue_stained_glass_pane
+Коричневая стеклянная панель|minecraft:brown_stained_glass_pane
+Зелёная стеклянная панель|minecraft:green_stained_glass_pane
+Красная стеклянная панель|minecraft:red_stained_glass_pane
+Чёрная стеклянная панель|minecraft:black_stained_glass_pane
+Призмарин|minecraft:prismarine
+Призмариновые кирпичи|minecraft:prismarine_bricks
+Тёмный призмарин|minecraft:dark_prismarine
+Призмариновые ступеньки|minecraft:prismarine_stairs
+Ступеньки из призмаринового кирпича|minecraft:prismarine_brick_stairs
+Ступеньки из тёмного призмарина|minecraft:dark_prismarine_stairs
+Морской фонарь|minecraft:sea_lantern
+Красный песчаник|minecraft:red_sandstone
+Резной красный песчаник|minecraft:chiseled_red_sandstone
+Пиленый красный песчаник|minecraft:cut_red_sandstone
+Ступеньки из красного песчаника|minecraft:red_sandstone_stairs
+Повторяющий командный блок|minecraft:repeating_command_block
+Последовательный командный блок|minecraft:chain_command_block
+Магма|minecraft:magma_block
+Блок незерского нароста|minecraft:nether_wart_block
+Блок искажённого нароста|minecraft:warped_wart_block
+Красные незерские кирпичи|minecraft:red_nether_bricks
+Костный блок|minecraft:bone_block
+Пустой блок|minecraft:structure_void
+Шалкеровый ящик|minecraft:shulker_box
+Белый шалкеровый ящик|minecraft:white_shulker_box
+Оранжевый шалкеровый ящик|minecraft:orange_shulker_box
+Пурпурный шалкеровый ящик|minecraft:magenta_shulker_box
+Голубой шалкеровый ящик|minecraft:light_blue_shulker_box
+Жёлтый шалкеровый ящик|minecraft:yellow_shulker_box
+Лаймовый шалкеровый ящик|minecraft:lime_shulker_box
+Розовый шалкеровый ящик|minecraft:pink_shulker_box
+Серый шалкеровый ящик|minecraft:gray_shulker_box
+Светло-серый шалкеровый ящик|minecraft:light_gray_shulker_box
+Бирюзовый шалкеровый ящик|minecraft:cyan_shulker_box
+Фиолетовый шалкеровый ящик|minecraft:purple_shulker_box
+Синий шалкеровый ящик|minecraft:blue_shulker_box
+Коричневый шалкеровый ящик|minecraft:brown_shulker_box
+Зелёный шалкеровый ящик|minecraft:green_shulker_box
+Красный шалкеровый ящик|minecraft:red_shulker_box
+Чёрный шалкеровый ящик|minecraft:black_shulker_box
+Белая глазурованная керамика|minecraft:white_glazed_terracotta
+Оранжевая глазурованная керамика|minecraft:orange_glazed_terracotta
+Пурпурная глазурованная керамика|minecraft:magenta_glazed_terracotta
+Голубая глазурованная керамика|minecraft:light_blue_glazed_terracotta
+Жёлтая глазурованная керамика|minecraft:yellow_glazed_terracotta
+Лаймовая глазурованная керамика|minecraft:lime_glazed_terracotta
+Розовая глазурованная керамика|minecraft:pink_glazed_terracotta
+Серая глазурованная керамика|minecraft:gray_glazed_terracotta
+Светло-серая глазурованная керамика|minecraft:light_gray_glazed_terracotta
+Бирюзовая глазурованная керамика|minecraft:cyan_glazed_terracotta
+Фиолетовая глазурованная керамика|minecraft:purple_glazed_terracotta
+Синяя глазурованная керамика|minecraft:blue_glazed_terracotta
+Коричневая глазурованная керамика|minecraft:brown_glazed_terracotta
+Зелёная глазурованная керамика|minecraft:green_glazed_terracotta
+Красная глазурованная керамика|minecraft:red_glazed_terracotta
+Чёрная глазурованная керамика|minecraft:black_glazed_terracotta
+Белый бетон|minecraft:white_concrete
+Оранжевый бетон|minecraft:orange_concrete
+Пурпурный бетон|minecraft:magenta_concrete
+Голубой бетон|minecraft:light_blue_concrete
+Жёлтый бетон|minecraft:yellow_concrete
+Лаймовый бетон|minecraft:lime_concrete
+Розовый бетон|minecraft:pink_concrete
+Серый бетон|minecraft:gray_concrete
+Светло-серый бетон|minecraft:light_gray_concrete
+Бирюзовый бетон|minecraft:cyan_concrete
+Фиолетовый бетон|minecraft:purple_concrete
+Синий бетон|minecraft:blue_concrete
+Коричневый бетон|minecraft:brown_concrete
+Зелёный бетон|minecraft:green_concrete
+Красный бетон|minecraft:red_concrete
+Чёрный бетон|minecraft:black_concrete
+Белые бетонные ступеньки|minecraft:white_concrete_stairs
+Оранжевые бетонные ступеньки|minecraft:orange_concrete_stairs
+Пурпурные бетонные ступеньки|minecraft:magenta_concrete_stairs
+Голубые бетонные ступеньки|minecraft:light_blue_concrete_stairs
+Жёлтые бетонные ступеньки|minecraft:yellow_concrete_stairs
+Лаймовые бетонные ступеньки|minecraft:lime_concrete_stairs
+Розовые бетонные ступеньки|minecraft:pink_concrete_stairs
+Серые бетонные ступеньки|minecraft:gray_concrete_stairs
+Светло-серые бетонные ступеньки|minecraft:light_gray_concrete_stairs
+Бирюзовые бетонные ступеньки|minecraft:cyan_concrete_stairs
+Фиолетовые бетонные ступеньки|minecraft:purple_concrete_stairs
+Синие бетонные ступеньки|minecraft:blue_concrete_stairs
+Коричневые бетонные ступеньки|minecraft:brown_concrete_stairs
+Зелёные бетонные ступеньки|minecraft:green_concrete_stairs
+Красные бетонные ступеньки|minecraft:red_concrete_stairs
+Чёрные бетонные ступеньки|minecraft:black_concrete_stairs
+Белая бетонная плита|minecraft:white_concrete_slab
+Оранжевая бетонная плита|minecraft:orange_concrete_slab
+Пурпурная бетонная плита|minecraft:magenta_concrete_slab
+Голубая бетонная плита|minecraft:light_blue_concrete_slab
+Жёлтая бетонная плита|minecraft:yellow_concrete_slab
+Лаймовая бетонная плита|minecraft:lime_concrete_slab
+Розовая бетонная плита|minecraft:pink_concrete_slab
+Серая бетонная плита|minecraft:gray_concrete_slab
+Светло-серая бетонная плита|minecraft:light_gray_concrete_slab
+Бирюзовая бетонная плита|minecraft:cyan_concrete_slab
+Фиолетовая бетонная плита|minecraft:purple_concrete_slab
+Синяя бетонная плита|minecraft:blue_concrete_slab
+Коричневая бетонная плита|minecraft:brown_concrete_slab
+Зелёная бетонная плита|minecraft:green_concrete_slab
+Красная бетонная плита|minecraft:red_concrete_slab
+Чёрная бетонная плита|minecraft:black_concrete_slab
+Белый сухой бетон|minecraft:white_concrete_powder
+Оранжевый сухой бетон|minecraft:orange_concrete_powder
+Пурпурный сухой бетон|minecraft:magenta_concrete_powder
+Голубой сухой бетон|minecraft:light_blue_concrete_powder
+Жёлтый сухой бетон|minecraft:yellow_concrete_powder
+Лаймовый сухой бетон|minecraft:lime_concrete_powder
+Розовый сухой бетон|minecraft:pink_concrete_powder
+Серый сухой бетон|minecraft:gray_concrete_powder
+Светло-серый сухой бетон|minecraft:light_gray_concrete_powder
+Бирюзовый сухой бетон|minecraft:cyan_concrete_powder
+Фиолетовый сухой бетон|minecraft:purple_concrete_powder
+Синий сухой бетон|minecraft:blue_concrete_powder
+Коричневый сухой бетон|minecraft:brown_concrete_powder
+Зелёный сухой бетон|minecraft:green_concrete_powder
+Красный сухой бетон|minecraft:red_concrete_powder
+Чёрный сухой бетон|minecraft:black_concrete_powder
+Черепашье яйцо|minecraft:turtle_egg
+Яйцо нюхача|minecraft:sniffer_egg
+Высохший гаст|minecraft:dried_ghast
+Блок мёртвого трубчатого коралла|minecraft:dead_tube_coral_block
+Блок мёртвого коралла-мозговика|minecraft:dead_brain_coral_block
+Блок мёртвого пузырчатого коралла|minecraft:dead_bubble_coral_block
+Блок мёртвого огненного коралла|minecraft:dead_fire_coral_block
+Блок мёртвого рогового коралла|minecraft:dead_horn_coral_block
+Блок трубчатого коралла|minecraft:tube_coral_block
+Блок коралла-мозговика|minecraft:brain_coral_block
+Блок пузырчатого коралла|minecraft:bubble_coral_block
+Блок огненного коралла|minecraft:fire_coral_block
+Блок рогового коралла|minecraft:horn_coral_block
+Трубчатый коралл|minecraft:tube_coral
+Коралл-мозговик|minecraft:brain_coral
+Пузырчатый коралл|minecraft:bubble_coral
+Огненный коралл|minecraft:fire_coral
+Роговый коралл|minecraft:horn_coral
+Мёртвый коралл-мозговик|minecraft:dead_brain_coral
+Мёртвый пузырчатый коралл|minecraft:dead_bubble_coral
+Мёртвый огненный коралл|minecraft:dead_fire_coral
+Мёртвый роговый коралл|minecraft:dead_horn_coral
+Мёртвый трубчатый коралл|minecraft:dead_tube_coral
+Веерный трубчатый коралл|minecraft:tube_coral_fan
+Веерный коралл-мозговик|minecraft:brain_coral_fan
+Веерный пузырчатый коралл|minecraft:bubble_coral_fan
+Веерный огненный коралл|minecraft:fire_coral_fan
+Веерный роговый коралл|minecraft:horn_coral_fan
+Мёртвый веерный трубчатый коралл|minecraft:dead_tube_coral_fan
+Мёртвый веерный коралл-мозговик|minecraft:dead_brain_coral_fan
+Мёртвый веерный пузырчатый коралл|minecraft:dead_bubble_coral_fan
+Мёртвый веерный огненный коралл|minecraft:dead_fire_coral_fan
+Мёртвый веерный роговый коралл|minecraft:dead_horn_coral_fan
+Синий лёд|minecraft:blue_ice
+Морской источник|minecraft:conduit
+Ступеньки из полированного гранита|minecraft:polished_granite_stairs
+Ступеньки из гладкого красного песчаника|minecraft:smooth_red_sandstone_stairs
+Ступеньки из замшелого каменного кирпича|minecraft:mossy_stone_brick_stairs
+Ступеньки из полированного диорита|minecraft:polished_diorite_stairs
+Замшелые булыжные ступеньки|minecraft:mossy_cobblestone_stairs
+Ступеньки из эндернякового кирпича|minecraft:end_stone_brick_stairs
+Каменные ступеньки|minecraft:stone_stairs
+Ступеньки из гладкого песчаника|minecraft:smooth_sandstone_stairs
+Ступеньки из гладкого кварца|minecraft:smooth_quartz_stairs
+Гранитные ступеньки|minecraft:granite_stairs
+Андезитовые ступеньки|minecraft:andesite_stairs
+Ступеньки из красного незерского кирпича|minecraft:red_nether_brick_stairs
+Ступеньки из полированного андезита|minecraft:polished_andesite_stairs
+Диоритовые ступеньки|minecraft:diorite_stairs
+Ступеньки из колотого глубинного сланца|minecraft:cobbled_deepslate_stairs
+Ступеньки из полированного глубинного сланца|minecraft:polished_deepslate_stairs
+Ступеньки из глубинносланцевого кирпича|minecraft:deepslate_brick_stairs
+Ступеньки из глубинносланцевого плитняка|minecraft:deepslate_tile_stairs
+Плита из полированного гранита|minecraft:polished_granite_slab
+Плита из гладкого красного песчаника|minecraft:smooth_red_sandstone_slab
+Плита из замшелого каменного кирпича|minecraft:mossy_stone_brick_slab
+Плита из полированного диорита|minecraft:polished_diorite_slab
+Замшелая булыжная плита|minecraft:mossy_cobblestone_slab
+Плита из эндернякового кирпича|minecraft:end_stone_brick_slab
+Плита из гладкого песчаника|minecraft:smooth_sandstone_slab
+Плита из гладкого кварца|minecraft:smooth_quartz_slab
+Гранитная плита|minecraft:granite_slab
+Андезитовая плита|minecraft:andesite_slab
+Плита из красного незерского кирпича|minecraft:red_nether_brick_slab
+Плита из полированного андезита|minecraft:polished_andesite_slab
+Диоритовая плита|minecraft:diorite_slab
+Плита из колотого глубинного сланца|minecraft:cobbled_deepslate_slab
+Плита из полированного глубинного сланца|minecraft:polished_deepslate_slab
+Плита из глубинносланцевого кирпича|minecraft:deepslate_brick_slab
+Плита из глубинносланцевого плитняка|minecraft:deepslate_tile_slab
+Подмостки|minecraft:scaffolding
+`;
+;try{console.log('VCMARK:catalog_3');}catch(e){}

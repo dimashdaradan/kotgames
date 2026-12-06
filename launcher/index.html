@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BEACH 101 — Launcher</title>
+<link rel="stylesheet" href="style.css?v=10">
+</head>
+<body>
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen" class="overlay">
+    <div class="panel auth-panel">
+      <h1>🏝️ kotgames🐱🎮</h1>
+      <p class="subtitle">Create an account or sign in to play</p>
+      <div class="auth-tabs">
+        <button id="tab-create" class="auth-tab active">📝 Create Account</button>
+        <button id="tab-signin" class="auth-tab">🔑 Sign In</button>
+      </div>
+      <form id="auth-form" autocomplete="off">
+        <input id="auth-name" maxlength="16" placeholder="Player name" autocomplete="off">
+        <input id="auth-pass" type="password" maxlength="32" placeholder="Password (just for fun — not real!)">
+        <div id="auth-error"></div>
+        <button id="auth-submit" type="submit">✔ Create Account</button>
+        <button id="guest-btn" type="button">🎮 Play as guest (skip)</button>
+      </form>
+      <p class="hint" id="hint-real"><b>Real accounts</b> — stored on your kotgames server.<br>
+        Sign in on any device on your Wi-Fi to see the same friends list.</p>
+      <p class="hint" id="hint-fallback" style="display:none">💾 <b>Guest mode</b> — accounts, friends and published games are saved in this browser.</p>
+      <div id="server-status" class="srv-off">🟡 Checking server…</div>
+    </div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div id="home-screen" class="overlay hidden">
+    <div class="rbx-home">
+      <header class="rbx-top">
+        <div class="rbx-logo-wrap">
+          <div class="rbx-logo">🏝️</div>
+          <div class="rbx-brand">kotgames🐱🎮</div>
+        </div>
+        <button id="create-game-btn">🛠️ Create game</button>
+        <button id="admin-btn" class="hidden">🛡️ Checking games</button>
+        <div class="rbx-user">
+          <div class="rbx-avatar" id="home-avatar">?</div>
+          <span id="home-username"></span>
+          <button id="logout-btn">Log out</button>
+        </div>
+      </header>
+      <div class="rbx-body">
+        <section class="rbx-games">
+          <div class="rbx-game-card">
+            <div class="rbx-game-thumb thumb-standoff">🔫</div>
+            <div class="rbx-game-info">
+              <h2>STANDOFF 2 — Web Shooter</h2>
+              <p>🎯 Shooter · 🎮 Multiplayer FPS · 📱 Android app</p>
+              <div class="rbx-btn-row">
+                <button id="play-standoff-btn" class="rbx-play">▶ PLAY</button>
+                <button id="apk-btn" class="rbx-apk">⬇ APK</button>
+              </div>
+            </div>
+          </div>
+          <div class="rbx-game-card">
+            <div class="rbx-game-thumb thumb-voxelcraft">🟩</div>
+            <div class="rbx-game-info">
+              <h2>VoxelCraft — Minecraft 3D</h2>
+              <p>🧱 Sandbox · ✨ Creative · 🌐 Multiplayer · 💻 Browser + 📱 APK</p>
+              <div class="rbx-btn-row">
+                <button id="play-voxelcraft-btn" class="rbx-play">▶ PLAY</button>
+                <button id="voxelcraft-apk-btn" class="rbx-apk">📲 INSTALL APK</button>
+              </div>
+            </div>
+          </div>
+          <div class="rbx-game-card">
+            <div class="rbx-game-thumb thumb-blockblast">🧩</div>
+            <div class="rbx-game-info">
+              <h2>Block Blast</h2>
+              <p>🧩 Puzzle · 🎯 Match blocks · 💻 Browser + 📱 APK</p>
+              <div class="rbx-btn-row">
+                <button id="play-blockblast-btn" class="rbx-play">▶ PLAY</button>
+                <button id="blockblast-apk-btn" class="rbx-apk">📲 INSTALL APK</button>
+              </div>
+            </div>
+          </div>
+          <div class="rbx-game-card">
+            <div class="rbx-game-thumb thumb-sherif">🔫</div>
+            <div class="rbx-game-info">
+              <h2>SHERIFGUN1 — Murder Mystery</h2>
+              <p>🔪 Mystery · 🕵️ Roblox-style · 💻 Browser + 📱 APK</p>
+              <div class="rbx-btn-row">
+                <button id="play-sherifbtn" class="rbx-play">▶ PLAY</button>
+                <button id="sherif-apk-btn" class="rbx-apk">📲 INSTALL APK</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="rbx-friends">
+          <h3>👥 Friends</h3>
+          <div class="rbx-add">
+            <input id="friend-input" maxlength="16" placeholder="Add friend by player name…" autocomplete="off">
+            <button id="add-friend-btn">➕ Add</button>
+          </div>
+          <div id="friends-list" class="rbx-friend-list"></div>
+        </section>
+        <section class="rbx-friends">
+          <h3>🌍 Community games</h3>
+          <div id="community-list" class="rbx-friend-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== kotgames STUDIO: intro ===== -->
+  <div id="studio-intro" class="overlay hidden">
+    <div class="panel">
+      <h1>🛠️ kotgames Studio</h1>
+      <p class="subtitle">Write HTML code → press Run to test → publish it so everyone can play your game!</p>
+      <button id="start-creating-btn" class="studio-go">🚀 Start creating</button>
+      <div><button id="studio-intro-close" class="studio-back">✖ Back</button></div>
+    </div>
+  </div>
+
+  <!-- ===== kotgames STUDIO: editor ===== -->
+  <div id="studio-screen" class="hidden">
+    <div class="studio-toolbar">
+      <button id="studio-back-btn" title="Back to launcher">← Exit</button>
+      <span class="studio-title">🛠️ kotgames Studio</span>
+      <input id="game-name-input" maxlength="24" placeholder="Game name…">
+      <button id="run-btn" class="studio-run">▶ Run</button>
+      <button id="open-link-btn" class="studio-link">🔗 Open link</button>
+      <label class="net-toggle"><input type="checkbox" id="allow-net-chk"> 🌐 Allow internet in game</label>
+      <button id="save-btn" class="studio-save">💾 Save</button>
+      <button id="publish-btn" class="studio-publish">📢 Publish to kotgames</button>
+    </div>
+    <div class="studio-body">
+      <div class="studio-pane">
+        <div class="pane-label">📝 index.html — write your game code (start with DOCTYPE)</div>
+        <textarea id="code-editor" spellcheck="false"></textarea>
+      </div>
+      <div class="studio-pane">
+        <div class="pane-label">👁️ Preview — press ▶ Run to see your code live</div>
+        <iframe id="preview-frame" sandbox="allow-scripts allow-pointer-lock allow-modals allow-forms"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN: CHECKING GAMES ===== -->
+  <div id="admin-screen" class="overlay hidden">
+    <div class="admin-panel">
+      <div class="admin-head">
+        <h1>🛡️ Checking games</h1>
+        <span id="admin-pending-count" class="admin-count">0 waiting</span>
+        <button id="admin-close">✖ Close</button>
+      </div>
+      <div id="admin-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== COMMUNITY GAME VIEW ===== -->
+  <div id="game-view" class="hidden">
+    <div id="game-view-bar">
+      <button id="game-view-back">← kotgames</button>
+      <span id="game-view-name"></span>
+    </div>
+    <iframe id="game-view-frame" sandbox="allow-scripts allow-pointer-lock allow-modals allow-forms"></iframe>
+  </div>
+
+  <!-- ===== KOTGAMES OVERLAY (🐱🎮 corner button) ===== -->
+  <button id="kbg-corner" title="kotgames">🐱🎮</button>
+  <div id="kbg-overlay" class="hidden">
+    <button id="kbg-leave">🚪 LEAVE — back to launcher</button>
+  </div>
+
+  <script src="api.js?v=2"></script>
+  <script src="launcher.js?v=26"></script>
+</body>
+</html>

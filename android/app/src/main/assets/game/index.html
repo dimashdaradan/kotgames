@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHERIFGUN1 — Roblox-style Murder Mystery</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game"></div>
+<div id="vignette"></div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div id="timer">3:00</div>
+    <div id="alive">👥 9</div>
+    <div id="coins">🪙 0</div>
+  </div>
+  <div id="crosshair"></div>
+  <div id="roleBadge"></div>
+  <div id="feed"></div>
+  <div id="hint">Press <b>E</b> to pick up the gun 🔫</div>
+  <div id="msg"></div>
+</div>
+
+<!-- ============ LOBBY (hub) ============ -->
+<div id="lobby" class="overlay">
+  <h1>SHERIFGUN1</h1>
+  <p class="sub">🔫 Roblox-style murder mystery. One of you is a killer. One of you has the gun.</p>
+  <div id="lobbyBar">
+    <div id="wallet">🪙 <b id="walletAmt">0</b></div>
+    <div id="knifeChip">🔪 <span id="knifeName"></span></div>
+    <div id="mapChip">🗺 <span id="mapName"></span></div>
+  </div>
+  <div class="lobbyBtns">
+    <button id="playBtn" class="btn">▶ &nbsp;PLAY</button>
+    <button id="mapsBtn" class="btn alt">🗺 &nbsp;MAPS</button>
+    <button id="shopBtn" class="btn alt2">🔪 &nbsp;SHOP</button>
+  </div>
+  <div class="lobbyBtns modeBtns">
+    <button id="lanBtn" class="btn alt">📡 &nbsp;LAN MULTIPLAYER</button>
+    <button id="soloBtn" class="btn alt2">👤 &nbsp;PLAY ALONE</button>
+    <button id="settingsBtn" class="btn back">⚙ &nbsp;SETTINGS</button>
+  </div>
+  <div class="card small">
+    <ul>
+      <li><b>W A S D</b> move &nbsp;•&nbsp; <b>Mouse</b> look &nbsp;•&nbsp; <b>Space</b> jump &nbsp;•&nbsp; <b>Left Click</b> stab / shoot &nbsp;•&nbsp; <b>E</b> pick up gun</li>
+      <li>Earn 🪙 every round — spend them on <b>knives</b>. All <b>maps</b> are free! Progress saves automatically.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ LAN MULTIPLAYER ============ -->
+<div id="lan" class="overlay hidden">
+  <h2>📡 LAN MULTIPLAYER</h2>
+  <p class="sub" id="lanInfo">Host or join a game on your local network.</p>
+  <div class="lanBox">
+    <div class="lanRow">
+      <span class="lanLabel">Your name</span>
+      <input id="lanName" class="lanInput" maxlength="12" placeholder="Player" value="">
+    </div>
+    <div class="lanRow">
+      <span class="lanLabel">Room code</span>
+      <input id="lanRoom" class="lanInput" maxlength="12" placeholder="SHERIFGUN1">
+    </div>
+    <div class="lanRow">
+      <span class="lanLabel">Server URL</span>
+      <input id="lanServer" class="lanInput" placeholder="ws://localhost:8787">
+    </div>
+    <div class="lanBtns">
+      <button id="lanHost" class="btn">🖥 &nbsp;HOST ROOM</button>
+      <button id="lanJoin" class="btn alt">🔗 &nbsp;JOIN ROOM</button>
+    </div>
+    <div id="lanStatus" class="lanStatus">Not connected</div>
+    <div id="lanPlayers" class="lanStatus"></div>
+    <div class="lanBtns" id="lanStartRow" style="display:none">
+      <button id="lanStart" class="btn alt2">▶ &nbsp;CHOOSE MAP &amp; START</button>
+    </div>
+  </div>
+  <button id="lanClose" class="btn back">✕ &nbsp;BACK TO LOBBY</button>
+</div>
+
+<!-- ============ MAP SELECT ============ -->
+<div id="maps" class="overlay hidden">
+  <h2 id="mapsTitle">🗺 CHOOSE A MAP</h2>
+  <p class="sub" id="mapsFor"></p>
+  <div id="mapGrid" class="grid"></div>
+  <button id="mapsClose" class="btn back">✕ &nbsp;BACK TO LOBBY</button>
+</div>
+
+<!-- ============ KNIFE SHOP ============ -->
+<div id="shop" class="overlay hidden">
+  <h2>🔪 KNIFE SHOP</h2>
+  <div id="shopWallet" class="shopWallet"></div>
+  <div id="shopGrid" class="grid"></div>
+  <button id="shopClose" class="btn back">✕ &nbsp;BACK TO LOBBY</button>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div id="settings" class="overlay hidden">
+  <h2>⚙ SETTINGS</h2>
+
+  <div class="setBox">
+    <div class="setRow">
+      <span class="setLabel">Player name</span>
+      <input id="setName" class="lanInput" maxlength="14" placeholder="Your name">
+    </div>
+    <div class="setRow">
+      <span class="setLabel">Playing on</span>
+      <div class="devicePick">
+        <button class="devBtn" data-dev="tablet">📱 Tablet</button>
+        <button class="devBtn" data-dev="phone">📱 Phone</button>
+        <button class="devBtn" data-dev="laptop">💻 Laptop</button>
+        <button class="devBtn" data-dev="computer">🖥 Computer</button>
+      </div>
+    </div>
+    <div class="setRow" id="touchRow">
+      <span class="setLabel">Touch buttons</span>
+      <div class="devicePick">
+        <button id="touchOn" class="devBtn">✅ ON</button>
+        <button id="touchOff" class="devBtn">🚫 OFF</button>
+      </div>
+    </div>
+    <p class="setHint" id="setHint">On tablet/phone the on-screen buttons appear. Drag them anywhere you like — they save automatically.</p>
+  </div>
+
+  <div id="touchEditor" class="hidden">
+    <div class="touchEditorHead">Drag the buttons to arrange them, then close.</div>
+    <div id="touchStage"></div>
+  </div>
+
+  <button id="settingsClose" class="btn back">✓ &nbsp;DONE</button>
+</div>
+
+<!-- ============ TOUCH CONTROLS (in game) ============ -->
+<div id="touchUI" class="hidden"></div>
+
+<!-- ============ ROLE REVEAL ============ -->
+<div id="reveal" class="overlay hidden">
+  <div id="revealRole"></div>
+  <div id="revealSub"></div>
+</div>
+
+<!-- ============ END SCREEN ============ -->
+<div id="end" class="overlay hidden">
+  <div id="endTitle"></div>
+  <div id="endSub"></div>
+  <div id="endStats" class="card"></div>
+  <div class="lobbyBtns">
+    <button id="againBtn" class="btn">↻ &nbsp;PLAY AGAIN</button>
+    <button id="lobbyBtn" class="btn back">🏠 &nbsp;LOBBY</button>
+  </div>
+</div>
+
+<!-- ============ PAUSE ============ -->
+<div id="pause" class="overlay hidden">
+  <div id="pauseTitle">PAUSED</div>
+  <p class="sub">Click anywhere to resume</p>
+</div>
+
+<script src="three.min.js"></script>
+<script src="android-bridge.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX HIGHWAY — 3D Racing</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- ===== HUD ===== -->
+  <div id="hud" class="hidden">
+    <div id="top-left">
+      <div class="stat">
+        <span class="label">Distance</span>
+        <span id="distance" class="value">0.00 km</span>
+      </div>
+      <div class="stat">
+        <span class="label">Score</span>
+        <span id="score" class="value">0</span>
+      </div>
+      <div class="stat">
+        <span class="label">Lives</span>
+        <span id="lives" class="value hearts">❤❤❤</span>
+      </div>
+    </div>
+
+    <div id="gauge">
+      <svg id="gauge-svg" viewBox="0 0 200 145"></svg>
+      <div id="speed-readout">
+        <span id="speed-digital">0</span>
+        <span class="unit">km/h</span>
+      </div>
+    </div>
+
+    <div id="boost-wrap">
+      <span class="label">Nitro <kbd class="mini">SHIFT</kbd></span>
+      <div id="boost-bar"><div id="boost-fill"></div></div>
+    </div>
+
+    <div id="hint">A / D — steer &nbsp;·&nbsp; SHIFT — nitro &nbsp;·&nbsp; C — camera &nbsp;·&nbsp; P — pause</div>
+    <div id="message"></div>
+  </div>
+
+  <div id="flash"></div>
+  <div id="nitro-fx"></div>
+
+  <!-- ===== Start screen ===== -->
+  <div id="overlay-start" class="overlay">
+    <div class="panel">
+      <h1>APEX <span>HIGHWAY</span></h1>
+      <p class="subtitle">Realistic 3D endless racer · dodge traffic · survive as long as you can</p>
+      <div class="keys">
+        <div><kbd>W</kbd> / <kbd>↑</kbd></div><div>Accelerate</div>
+        <div><kbd>S</kbd> / <kbd>↓</kbd></div><div>Brake</div>
+        <div><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd></div><div>Steer</div>
+        <div><kbd>SHIFT</kbd></div><div>Nitro boost</div>
+        <div><kbd>C</kbd></div><div>Change camera</div>
+        <div><kbd>P</kbd></div><div>Pause</div>
+      </div>
+      <button id="btn-start">▶ START ENGINE</button>
+      <p class="note">Tip: crash into traffic and you lose a life — cones only slow you down.</p>
+    </div>
+  </div>
+
+  <!-- ===== Game over ===== -->
+  <div id="overlay-over" class="overlay hidden">
+    <div class="panel">
+      <h1 class="wrecked">WRECKED</h1>
+      <div class="results">
+        <div><span class="label">Distance</span><span id="final-dist">0.00 km</span></div>
+        <div><span class="label">Score</span><span id="final-score">0</span></div>
+      </div>
+      <button id="btn-again">↻ DRIVE AGAIN</button>
+    </div>
+  </div>
+
+  <!-- ===== Pause ===== -->
+  <div id="overlay-pause" class="overlay hidden">
+    <div class="panel"><h1>PAUSED</h1><p class="subtitle">Press <kbd>P</kbd> to resume</p></div>
+  </div>
+
+  <script type="module" src="game.js"></script>
+<script src="../kotgames-badge.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ASPHALT LEGENDS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game">
+    <canvas id="canvas"></canvas>
+
+    <!-- ============ RACE HUD ============ -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div id="pos-box">
+          <span id="pos-value">6<i>th</i></span>
+          <span class="pos-total">/ 6</span>
+        </div>
+        <div id="race-center">
+          <div id="lap-box">LAP <b id="lap-value">1</b>/2</div>
+          <div id="timer-box"><span id="timer-value">00:00</span></div>
+        </div>
+        <div class="hud-top-right">
+          <button id="btn-mute" class="round-btn">🔊</button>
+        </div>
+      </div>
+
+      <!-- mini leaderboard -->
+      <div id="leaderboard"></div>
+
+      <!-- lap progress dots -->
+      <div id="progress-track"><div id="progress-dots"></div></div>
+
+      <div id="speed-hud">
+        <div id="nitro-bar">
+          <div id="nitro-fill"></div>
+          <div class="nitro-seg"></div><div class="nitro-seg"></div>
+        </div>
+        <div id="nitro-label">NITRO</div>
+        <div id="speed-row"><span id="speed-value">0</span><span id="speed-unit">km/h</span></div>
+      </div>
+
+      <div id="center-message" class="hidden"></div>
+      <div id="countdown" class="hidden">3</div>
+      <div id="finish-banner" class="hidden">FINISH!</div>
+    </div>
+
+    <!-- touch controls -->
+    <div id="touch-controls" class="hidden">
+      <div class="tc-left">
+        <button class="tc-btn" id="tc-left">◀</button>
+        <button class="tc-btn" id="tc-right">▶</button>
+      </div>
+      <div class="tc-right">
+        <button class="tc-btn tc-brake" id="tc-brake">DRIFT</button>
+        <button class="tc-btn tc-nitro" id="tc-nitro">NITRO</button>
+      </div>
+    </div>
+
+    <!-- ============ MAIN MENU ============ -->
+    <div id="menu" class="screen">
+      <div id="credits-chip">⬤ <span id="credits-value">0</span> CREDITS</div>
+      <h1 class="logo">
+        <span class="logo-top">ASPHALT</span>
+        <span class="logo-bottom"><i></i>LEGENDS<i></i></span>
+      </h1>
+
+      <div class="car-select">
+        <button id="car-prev" class="arrow-btn">◀</button>
+        <div class="car-card">
+          <canvas id="car-canvas" width="340" height="170"></canvas>
+          <div class="car-card-info">
+            <div class="car-name-row">
+              <span id="car-class" class="car-class">C</span>
+              <span id="car-name">VIPER GT</span>
+            </div>
+            <div class="car-stats">
+              <div class="stat"><span>TOP SPEED</span><div class="bar"><div class="bar-fill" id="stat-speed"></div></div></div>
+              <div class="stat"><span>ACCEL</span><div class="bar"><div class="bar-fill" id="stat-accel"></div></div></div>
+              <div class="stat"><span>NITRO</span><div class="bar"><div class="bar-fill" id="stat-nitro"></div></div></div>
+            </div>
+          </div>
+        </div>
+        <button id="car-next" class="arrow-btn">▶</button>
+      </div>
+
+      <button id="btn-play" class="play-btn">PLAY</button>
+
+      <div class="controls-help">
+        <div><b>↑ / W</b> gas &nbsp;•&nbsp; <b>↓ / S</b> brake &amp; drift &nbsp;•&nbsp; <b>← → / A D</b> steer</div>
+        <div><b>SPACE</b> nitro — tap <b>twice</b> for <span class="gold">PERFECT NITRO</span></div>
+        <div>Beat 5 rivals over 2 laps. Overtake &amp; drift to fill nitro!</div>
+      </div>
+    </div>
+
+    <!-- ============ RESULTS ============ -->
+    <div id="results" class="screen hidden">
+      <div class="pos-final"><span id="res-pos">2nd</span></div>
+      <div id="res-stars">★★☆</div>
+      <div class="result-row"><span>RACE TIME</span><span id="res-time">00:00</span></div>
+      <div class="result-row"><span>TOP SPEED</span><span id="res-top">0 km/h</span></div>
+      <div class="result-row"><span>OVERTAKES</span><span id="res-overtakes">0</span></div>
+      <div class="result-row final"><span>CREDITS EARNED</span><span id="res-credits">+0</span></div>
+      <button id="btn-again" class="play-btn">RACE AGAIN</button>
+      <button id="btn-garage" class="small-btn">GARAGE</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+<script src="../kotgames-badge.js"></script>
+</body>
+</html>

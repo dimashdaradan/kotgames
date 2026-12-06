@@ -1,0 +1,499 @@
+/* =========================================================
+   THE BUTTON ROOM 3D — Roblox-style survival escape
+   ========================================================= */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b0d14;
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+canvas#game { display: block; width: 100%; height: 100%; }
+
+.hidden { display: none !important; }
+
+/* ================= HUD ================= */
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#topLeft {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#waveLabel {
+  font-size: 26px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0,0,0,.9);
+}
+
+#hpRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 240px;
+}
+#hpRow span { font-size: 18px; }
+#hpBar {
+  flex: 1;
+  height: 16px;
+  background: rgba(0,0,0,.55);
+  border: 2px solid rgba(255,255,255,.25);
+  border-radius: 10px;
+  overflow: hidden;
+}
+#hpFill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #35d158, #7CFC9A);
+  transition: width .2s;
+}
+#hpFill.low { background: linear-gradient(90deg, #ff4040, #ff7a5a); }
+#hpRow b { color: #fff; font-size: 13px; text-shadow: 0 1px 2px #000; }
+
+#coinRow {
+  font-size: 14px;
+  color: #e8ecff;
+  background: rgba(12,15,25,.6);
+  border: 1px solid rgba(255,255,255,.15);
+  padding: 4px 10px;
+  border-radius: 10px;
+  width: max-content;
+}
+
+#topRight {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+#topRight button {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: bold;
+  color: #fff;
+  background: rgba(30,34,50,.85);
+  border: 2px solid rgba(255,255,255,.25);
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: transform .08s, background .15s;
+}
+#topRight button:hover { background: rgba(60,66,95,.95); transform: scale(1.06); }
+#topRight button:active { transform: scale(.94); }
+
+#crosshair {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  font-size: 22px;
+  color: rgba(255,255,255,.85);
+  text-shadow: 0 1px 3px #000;
+}
+
+#prompt {
+  position: absolute;
+  bottom: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 17px;
+  font-weight: bold;
+  color: #fff;
+  background: rgba(10,12,20,.8);
+  border: 2px solid rgba(255,255,255,.4);
+  border-radius: 14px;
+  padding: 8px 18px;
+  text-shadow: 0 1px 3px #000;
+}
+
+#banner {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 34px;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(0,0,0,.7), 0 0 24px rgba(255,255,255,.35);
+  text-align: center;
+  opacity: 0;
+  max-width: 80vw;
+  line-height: 1.25;
+}
+#banner.show { animation: bannerPop 2.4s ease forwards; }
+@keyframes bannerPop {
+  0%   { opacity: 0; transform: translateX(-50%) scale(.6); }
+  12%  { opacity: 1; transform: translateX(-50%) scale(1.12); }
+  22%  { transform: translateX(-50%) scale(1); }
+  80%  { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) scale(1.05) translateY(-12px); }
+}
+
+#ticker {
+  position: absolute;
+  top: 13%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(640px, 92vw);
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255,255,255,.9);
+  text-shadow: 0 2px 4px rgba(0,0,0,.9);
+}
+
+#vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(255,30,30,.55) 100%);
+  transition: opacity .15s;
+}
+
+#pausedHint {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 22px;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 2px 6px #000;
+  animation: blink 1.2s infinite;
+}
+@keyframes blink { 50% { opacity: .35; } }
+
+/* ================= HOTBAR ================= */
+#hotbar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+.slot {
+  width: 64px;
+  height: 64px;
+  background: rgba(15,18,30,.75);
+  border: 2px solid rgba(255,255,255,.2);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  color: #fff;
+}
+.slot .ico { font-size: 26px; line-height: 1; }
+.slot .uses { font-size: 11px; color: #b9c3e2; margin-top: 2px; }
+.slot .num {
+  position: absolute;
+  top: 3px; left: 6px;
+  font-size: 10px;
+  color: #8fa3d9;
+}
+.slot.sel {
+  border-color: #ffd23e;
+  box-shadow: 0 0 14px rgba(255,210,62,.45);
+  background: rgba(40,38,22,.8);
+}
+.slot.rare { border-color: rgba(58,160,255,.8); }
+.slot.epic { border-color: rgba(180,92,255,.8); }
+.slot.legendary { border-color: rgba(255,210,62,.9); }
+.slot.cursed { border-color: rgba(255,64,64,.9); }
+.slot.empty { opacity: .45; }
+
+/* ================= OVERLAYS ================= */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: radial-gradient(ellipse at center, rgba(16,18,30,.88) 0%, rgba(6,7,11,.97) 100%);
+  color: #fff;
+  text-align: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.overlay h1 {
+  font-size: clamp(30px, 5.4vw, 56px);
+  letter-spacing: 3px;
+  text-shadow: 0 4px 0 rgba(0,0,0,.6), 0 0 30px rgba(120,150,255,.4);
+}
+#startOverlay h1 span {
+  color: #ff5555;
+  text-shadow: 0 4px 0 rgba(90,0,0,.8), 0 0 34px rgba(255,80,80,.6);
+}
+#startOverlay h1 em {
+  font-style: normal;
+  color: #3aa0ff;
+  font-size: .55em;
+  vertical-align: super;
+}
+
+.overlay .sub {
+  font-size: 16px;
+  color: #c9d2f0;
+  line-height: 1.55;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 15px;
+  color: #aab4d4;
+}
+.controls b { color: #fff; }
+
+.tip {
+  font-size: 14px;
+  color: #ffd98a;
+  line-height: 1.6;
+  max-width: 580px;
+}
+
+.overlay button {
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #fff;
+  background: linear-gradient(180deg, #4f8cff, #2b5fd9);
+  border: 2px solid rgba(255,255,255,.35);
+  border-radius: 14px;
+  padding: 13px 40px;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #1a3a8a, 0 10px 24px rgba(0,0,0,.5);
+  transition: transform .08s, box-shadow .08s, filter .15s;
+}
+.overlay button:hover { filter: brightness(1.15); }
+.overlay button:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #1a3a8a, 0 4px 10px rgba(0,0,0,.5);
+}
+
+#endBtns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+#endStats { font-size: 17px; color: #c9d2f0; line-height: 1.7; }
+#endStats b { color: #ffd23e; }
+
+/* ================= OBJECTIVE / DOOR ================= */
+#objective {
+  font-size: 15px;
+  font-weight: bold;
+  color: #ffd98a;
+  background: rgba(25,20,8,.6);
+  border: 1px solid rgba(255,210,90,.35);
+  padding: 5px 10px;
+  border-radius: 10px;
+  width: max-content;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* ================= CAMERA FLASH ================= */
+#flash {
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+#flash.go { animation: flashAnim .35s ease-out; }
+@keyframes flashAnim { 0% { opacity: .95; } 100% { opacity: 0; } }
+
+/* ================= PHOTO VIEWER ================= */
+#polaroid {
+  background: #f5f2ea;
+  border-radius: 6px;
+  padding: 14px 14px 40px 14px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.7);
+  transform: rotate(-2deg);
+}
+#photoShot {
+  width: min(440px, 80vw);
+  aspect-ratio: 4 / 3;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(120,140,255,.25), transparent 55%),
+    radial-gradient(ellipse at 75% 80%, rgba(255,80,80,.2), transparent 50%),
+    #101218;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+}
+#photoShot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 2px, transparent 2px 4px);
+}
+#photoWord {
+  font-size: 64px;
+  font-weight: bold;
+  letter-spacing: 10px;
+  color: #e8e8f0;
+  text-shadow: 0 0 18px rgba(200,210,255,.5);
+  font-family: "Courier New", monospace;
+}
+#photoCode {
+  font-size: 30px;
+  font-weight: bold;
+  color: #7CFC9A;
+  text-shadow: 0 0 20px rgba(124,252,154,.9);
+  font-family: "Courier New", monospace;
+}
+#photoCode b { font-size: 40px; letter-spacing: 6px; }
+#photoStamp {
+  position: absolute;
+  bottom: 10px;
+  font-size: 12px;
+  color: rgba(255,255,255,.75);
+  font-family: "Courier New", monospace;
+  letter-spacing: 1px;
+}
+
+/* ================= SAFE KEYPAD ================= */
+#keypadBox {
+  background: #171a24;
+  border: 3px solid #3a4056;
+  border-radius: 16px;
+  padding: 18px;
+  width: min(320px, 86vw);
+  box-shadow: 0 10px 30px rgba(0,0,0,.6);
+}
+#keypadDisplay {
+  font-family: "Courier New", monospace;
+  font-size: 34px;
+  font-weight: bold;
+  letter-spacing: 8px;
+  text-align: center;
+  color: #7CFC9A;
+  background: #0a0c10;
+  border: 2px solid #2c3142;
+  border-radius: 10px;
+  padding: 10px;
+  min-height: 52px;
+  text-shadow: 0 0 12px rgba(124,252,154,.6);
+}
+#keypadDisplay.denied {
+  color: #ff5555;
+  text-shadow: 0 0 12px rgba(255,80,80,.7);
+  animation: shakeX .3s;
+}
+@keyframes shakeX { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+#keypadMsg {
+  text-align: center;
+  font-size: 14px;
+  color: #b9c3e2;
+  min-height: 20px;
+  margin: 8px 0;
+}
+#keypadGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+#keypadGrid button {
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: bold;
+  color: #fff;
+  background: #262b3d;
+  border: 2px solid rgba(255,255,255,.2);
+  border-radius: 10px;
+  padding: 12px 0;
+  cursor: pointer;
+  transition: background .12s, transform .06s;
+}
+#keypadGrid button:hover { background: #343b55; }
+#keypadGrid button:active { transform: scale(.94); }
+#keypadGrid button.ok { background: #1d5f36; border-color: #35d158; }
+#keypadGrid button.clear { background: #5f1d1d; border-color: #ff5555; }
+
+/* ================= SHOP ================= */
+#shopMoney {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ffd23e;
+  background: rgba(30,25,10,.55);
+  border: 2px solid rgba(255,210,62,.4);
+  padding: 6px 18px;
+  border-radius: 12px;
+}
+
+#shopGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  width: min(880px, 94vw);
+}
+
+.shopItem {
+  background: rgba(28,32,50,.9);
+  border: 2px solid rgba(255,255,255,.18);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+.shopItem h3 { font-size: 18px; }
+.shopItem p  { font-size: 13px; color: #b9c3e2; min-height: 36px; line-height: 1.4; }
+.shopItem .lvl { font-size: 12px; color: #8fa3d9; }
+
+.shopItem button {
+  font-size: 15px;
+  padding: 9px 10px;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 0 rgba(0,0,0,.45);
+  border-radius: 10px;
+}
+.shopItem button:disabled {
+  background: #44464f !important;
+  cursor: not-allowed;
+  filter: grayscale(.8);
+  opacity: .7;
+  transform: none !important;
+  box-shadow: none;
+}
+
+.helpBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 660px;
+  font-size: 15px;
+  color: #c9d2f0;
+  text-align: left;
+  line-height: 1.5;
+}
+.helpBody b { color: #fff; }

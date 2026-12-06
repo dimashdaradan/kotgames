@@ -132,6 +132,7 @@ let drag = null;
 const ghostEl = $("#drag-ghost");
 
 function startDrag(e, slotIndex) {
+  console.log("[drag-start] slot=" + slotIndex);
   const G = window.__game;
   if (!G || G.busy || !G.canAct()) return;
   const st = G.myState();
@@ -173,6 +174,22 @@ function startDrag(e, slotIndex) {
   moveGhost(e.clientX, e.clientY);
   window.addEventListener("pointermove", onDragMove);
   window.addEventListener("pointerup", onDragEnd);
+  window.addEventListener("pointercancel", onDragCancel);
+}
+
+function onDragCancel() {
+  window.removeEventListener("pointermove", onDragMove);
+  window.removeEventListener("pointerup", onDragEnd);
+  window.removeEventListener("pointercancel", onDragCancel);
+  ghostEl.classList.remove("active");
+  if (drag) {
+    drag.el.classList.remove("dragging");
+    drag = null;
+  }
+  // restore tray rendering
+  const G = window.__game;
+  if (G) G.refresh();
+  sfx.bad();
 }
 
 function moveGhost(cx, cy) {
@@ -208,6 +225,7 @@ function onDragMove(e) {
 function onDragEnd() {
   window.removeEventListener("pointermove", onDragMove);
   window.removeEventListener("pointerup", onDragEnd);
+  window.removeEventListener("pointercancel", onDragCancel);
   ghostEl.classList.remove("active");
   const G = window.__game;
   if (!drag) return;
@@ -215,8 +233,15 @@ function onDragEnd() {
   G.boardEl.querySelectorAll(".preview, .preview-bad").forEach((el) =>
     el.classList.remove("preview", "preview-bad"));
   const d = drag;
+  const firstRect = G.boardEl.children[0].getBoundingClientRect();
+  const secondRect = G.boardEl.children[1].getBoundingClientRect();
+  window.__cellInfo = { left: firstRect.left, top: firstRect.top, pitch: secondRect.left - firstRect.left };
+  const drag2cellInfo = JSON.stringify(window.__cellInfo);
   drag = null;
 
+  console.log("[drag-end] slot=" + d.slotIndex + " tx=" + d.tx + " ty=" + d.ty +
+    " grab=" + d.grabFracX.toFixed(2) + "," + d.grabFracY.toFixed(2) +
+    " cell=" + drag2cellInfo);
   if (d.tx === undefined) return;
   G.playerMove(d.slotIndex, d.tx, d.ty);
 }
@@ -294,11 +319,11 @@ class GameController {
     paintTray(this.trayEl, st, this.canAct());
     $("#score").textContent = st.score;
     if (this.mode === "solo") {
-      $("#best").textContent = this.best;
       if (st.score > this.best) {
         this.best = st.score;
         localStorage.setItem("blockblast.best", this.best);
       }
+      $("#best").textContent = this.best;
     }
     if (this.duel) {
       const opp = this.duel.states[this.duel.oppRole()];
@@ -315,39 +340,37 @@ class GameController {
 
   /* ---------- moves ---------- */
   playerMove(slot, x, y) {
+    console.log("[playerMove] slot=" + slot + " x=" + x + " y=" + y + " mode=" + this.mode);
     if (this.over) return;
     if (this.duel) {
       const res = this.duel.tryMove(slot, x, y);
       if (!res.ok) { sfx.bad(); return; }
       if (this.mode === "lan") Net.send({ t: "move", slot, x, y });
     } else {
+      const piece = this.solo.tray[slot];
+      const cells = piece ? BB.shapeCells(piece.m).map(([dx, dy]) => [x + dx, y + dy]) : [];
       const res = BB.applyMove(this.solo, slot, x, y);
       if (!res.ok) { sfx.bad(); return; }
-      this.animatePlacement(this.boardEl, slot, x, y, res);
+      this.repaintSolo(res, cells);
       if (res.cleared > 0) { sfx.clear(res.cleared); this.showCombo(res); }
       else sfx.place();
+      this.refresh();
     }
   }
 
-  /* visual feedback for a placement on a given board */
-  animatePlacement(boardEl, slot, x, y, res, isRemote) {
-    const st = isRemote
-      ? this.duel.states[this.duel.oppRole()]
-      : (this.duel ? this.duel.myState() : this.solo);
-    const piece = st.tray[slot]; // may be null (consumed)
-    void piece;
-    // pulse the affected cells
-    for (let gy = 0; gy < BB.GRID; gy++)
-      for (let gx = 0; gx < BB.GRID; gx++) {
-        if (!st.grid[gy][gx]) continue;
-        const el = boardEl.children[gy * BB.GRID + gx];
-        if (!el || !el.classList.contains("filled")) continue;
-        // cheap pulse: only recently filled cells get "landed"
-      }
-    if (res.cleared > 0) {
-      sfx.clear(res.cleared);
-      if (!isRemote) this.showCombo(res);
-    } else sfx.place();
+  /* repaint the board after a solo move, pulse the fresh cells */
+  repaintSolo(res, cells) {
+    const st = this.solo;
+    paintBoard(this.boardEl, st);
+    if (res.cleared === 0) {
+      cells.forEach(([gx, gy]) => {
+        const el = this.boardEl.children[gy * BB.GRID + gx];
+        if (el && el.classList.contains("filled")) {
+          el.classList.add("landed");
+          setTimeout(() => el.classList.remove("landed"), 220);
+        }
+      });
+    }
   }
 
   showCombo(res) {
@@ -441,6 +464,22 @@ class GameController {
    ========================================================= */
 window.__game = new GameController();
 const G = window.__game;
+console.log("[bb] ui loaded, bridge=" + (typeof window.BlockBlastBridge !== "undefined"));
+
+/* hardware back button handling (Android) */
+function goBackToMenu() {
+  if (G.mode === "lan") { try { Net.send({ t: "bye" }); } catch (_) {} Net.lanStop(); }
+  G.duel = null; G.solo = null;
+  $("#over-panel").classList.add("hidden");
+  showScreen("menu");
+}
+window.__onAndroidBack = function () {
+  const gameActive = $("#screen-game").classList.contains("active");
+  const lobbyActive = $("#screen-lobby").classList.contains("active");
+  if (gameActive) { goBackToMenu(); return "true"; }
+  if (lobbyActive) { Net.lanStop(); showScreen("menu"); return "true"; }
+  return "false"; // menu — let Android finish the app
+};
 
 /* menu buttons */
 $("#btn-solo").addEventListener("click", () => { sfx.click(); G.startSolo(); });
@@ -449,22 +488,11 @@ $("#btn-lan").addEventListener("click", () => { sfx.click(); showScreen("lobby")
 $("#btn-menu-best").textContent = G.best;
 
 /* game screen buttons */
-$("#btn-back").addEventListener("click", () => {
-  sfx.click();
-  if (G.mode === "lan") { Net.send({ t: "bye" }); Net.lanStop(); }
-  G.duel = null; G.solo = null;
-  showScreen("menu");
-});
+$("#btn-back").addEventListener("click", () => { sfx.click(); goBackToMenu(); });
 $("#btn-restart").addEventListener("click", () => { sfx.click(); G.rematch(); });
 $("#btn-sound").addEventListener("click", () => {
   soundOn = !soundOn;
   $("#btn-sound").textContent = soundOn ? "🔊" : "🔇";
 });
 $("#btn-over-again").addEventListener("click", () => { sfx.click(); G.rematch(); });
-$("#btn-over-menu").addEventListener("click", () => {
-  sfx.click();
-  $("#over-panel").classList.add("hidden");
-  if (G.mode === "lan") { Net.send({ t: "bye" }); Net.lanStop(); }
-  G.duel = null; G.solo = null;
-  showScreen("menu");
-});
+$("#btn-over-menu").addEventListener("click", () => { sfx.click(); goBackToMenu(); });
