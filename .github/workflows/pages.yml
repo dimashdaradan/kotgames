@@ -24,15 +24,44 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Pages (auto-enable)
+      - name: Setup Pages
         uses: actions/configure-pages@v5
         with:
-          enablement: true
+          enablement: false
+
+      - name: Build site (only web files — no Android SDK, no secrets)
+        run: |
+          mkdir -p _site
+          cp -R launcher _site/
+          cp -R web _site/
+          cp -R blockblast-web _site/
+          cp -R standoff _site/
+          cp -R minecraft_3d _site/
+          cp -R button_room _site/
+          cp -R button_room_3d _site/
+          cp -R doors_game _site/
+          cp -R highway_racer _site/
+          cp -R race _site/
+          cp -R throw_food_animals _site/
+          cp -R js _site/
+          cp -R css _site/
+          cp -R libs _site/
+          cp index.html game.html kotgames-badge.js _site/
+          # APK files linked by the launcher
+          mkdir -p _site/android/build _site/blockblast-android/build
+          cp standoff2-app.apk _site/ 2>/dev/null || true
+          cp android/build/SHERIFGUN1.apk _site/android/build/ 2>/dev/null || true
+          cp android/build/VoxelCraft.apk _site/android/build/ 2>/dev/null || true
+          cp blockblast-android/build/BlockBlast.apk _site/blockblast-android/build/ 2>/dev/null || true
+          touch _site/.nojekyll
+          echo "--- deployed files ---"
+          du -sh _site
+          find _site -name "*.apk" | sed 's|_site/||'
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: '_site'
 
       - name: Deploy to GitHub Pages
         id: deployment
