@@ -145,9 +145,9 @@ function renderFriends() {
     const playing = !!f.online;
     const gameName = f.game || friendGame(f.name);
     row.innerHTML = `
-      <div class="rbx-avatar">${f.name[0].toUpperCase()}</div>
+      <div class="rbx-avatar">${escapeHtml(f.name[0].toUpperCase())}</div>
       <div class="rbx-friend-info">
-        <b>${f.name}</b>
+        <b>${escapeHtml(f.name)}</b>
         <small class="${playing ? 'online' : ''}">${playing
           ? (gameName ? '▶ Playing ' + gameName : '🟢 Online — in the launcher')
           : '⚫ Offline'}</small>
@@ -454,8 +454,8 @@ function renderAdminList() {
     card.innerHTML = `
       <div class="admin-card-top">
         <div>
-          <b>${g.name}</b>
-          <small>by <span class="admin-author">${g.author}</span> · ${created}
+          <b>${escapeHtml(g.name)}</b>
+          <small>by <span class="admin-author">${escapeHtml(g.author)}</span> · ${created}
             ${g.allowNet ? ' · 🌐 wants internet' : ' · 🔒 no internet'}</small>
         </div>
       </div>
@@ -649,7 +649,17 @@ const studio = {
 //     unless the author enables "Allow internet in game"
 // ============================================================
 function injectCSP(code, allowNet) {
-  if (allowNet) return code;   // author explicitly allowed network
+  // A08: unless the game was explicitly approved WITH network access
+  // (admin ticked it during moderation), everything stays locked down.
+  const approvedNet = allowNet === true;
+  if (approvedNet) {
+    // still prevent the game from framing the launcher or escaping
+    const weak = `<meta http-equiv="Content-Security-Policy" content="frame-ancestors 'none'; base-uri 'none'; form-action 'none';">`;
+    if (/<head[^>]*>/i.test(code)) {
+      return code.replace(/<head[^>]*>/i, `<head>${weak}`);
+    }
+    return weak + code;
+  }
   const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none';">`;
   if (/<head[^>]*>/i.test(code)) {
     return code.replace(/<head[^>]*>/i, `<head>${csp}`);
@@ -691,8 +701,9 @@ function saveDraft() {
   toastYou('💾 Draft saved!', true);
 }
 async function publishGame() {
-  const name = studio.nameInput.value.trim();
-  if (!name) { toastYou('Give your game a name first! 🏷️'); return; }
+  const check = validateGameName(studio.nameInput.value);
+  if (!check.ok) { toastYou(check.error); return; }
+  const name = check.name;
   if (!studio.editor.value.includes('<')) { toastYou('Write some HTML code first!'); return; }
   saveDraft();
 
@@ -761,8 +772,8 @@ function renderCommunity() {
       row.innerHTML = `
         <div class="rbx-avatar">🎮</div>
         <div class="rbx-friend-info">
-          <b>${g.name}</b>
-          <small>by ${g.author} · 🔒 sandboxed</small>
+          <b>${escapeHtml(g.name)}</b>
+          <small>by ${escapeHtml(g.author)} · 🔒 sandboxed</small>
         </div>
         <button class="community-play">▶ PLAY</button>
         ${g.author === currentUser ? '' : '<button class="community-report" title="Report">🚩</button>'}`;
@@ -803,8 +814,8 @@ function renderCommunity() {
     row.innerHTML = `
       <div class="rbx-avatar">⏳</div>
       <div class="rbx-friend-info">
-        <b>${g.name}</b>
-        <small>by ${g.author} · ⏳ WAITING for admin approval</small>
+        <b>${escapeHtml(g.name)}</b>
+        <small>by ${escapeHtml(g.author)} · ⏳ WAITING for admin approval</small>
       </div>`;
     communityList.appendChild(row);
   }
@@ -817,8 +828,8 @@ function renderCommunity() {
     row.innerHTML = `
       <div class="rbx-avatar">🎮</div>
       <div class="rbx-friend-info">
-        <b>${g.name}</b>
-        <small>by ${g.author} · ${new Date(g.created).toLocaleDateString()} · 🔒 sandboxed</small>
+        <b>${escapeHtml(g.name)}</b>
+        <small>by ${escapeHtml(g.author)} · ${new Date(g.created).toLocaleDateString()} · 🔒 sandboxed</small>
       </div>
       <button class="community-play">▶ PLAY</button>
       ${g.author === currentUser

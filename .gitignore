@@ -24,3 +24,4 @@ Thumbs.db
 test_kotgames_api.py
 .env
 .env.*
+kotgames_security.log

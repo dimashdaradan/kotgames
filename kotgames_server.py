@@ -44,6 +44,34 @@ ONLINE_WINDOW = 25          # seconds without heartbeat => offline
 
 _lock = threading.Lock()
 
+# ---------------- A07: brute-force protection ----------------
+# Per-IP failed-login tracker: ip -> [timestamps]
+_login_attempts = {}
+LOGIN_WINDOW = 300        # 5 minutes
+LOGIN_MAX_FAILS = 8       # failures allowed in the window
+
+def _client_ip(handler):
+    # honor a reverse proxy header when present, else the socket address
+    fwd = handler.headers.get('X-Forwarded-For')
+    if fwd:
+        return fwd.split(',')[0].strip()
+    return handler.client_address[0]
+
+def login_allowed(ip):
+    # NOTE: called while the caller already holds _lock → no re-locking here
+    now = time.time()
+    times = [t for t in _login_attempts.get(ip, []) if now - t < LOGIN_WINDOW]
+    _login_attempts[ip] = times
+    return len(times) < LOGIN_MAX_FAILS
+
+def record_login_fail(ip):
+    # caller holds _lock
+    _login_attempts.setdefault(ip, []).append(time.time())
+
+def clear_login_fails(ip):
+    # caller holds _lock
+    _login_attempts.pop(ip, None)
+
 # ---------------- storage ----------------
 def load_data():
     if not os.path.exists(DATA_FILE):
@@ -77,6 +105,17 @@ def check_pass(password, stored):
     candidate = hash_pass(password, salt)
     return hmac.compare_digest(candidate, stored)
 
+# ---------------- A09: security event logging ----------------
+def sec_log(event, detail=''):
+    ts = time.strftime('%Y-%m-%d %H:%M:%S')
+    line = '[%s] SECURITY %s %s' % (ts, event, detail)
+    print(line)
+    try:
+        with open(os.path.join(ROOT, 'kotgames_security.log'), 'a', encoding='utf-8') as f:
+            f.write(line + '\n')
+    except Exception:
+        pass
+
 # ---------------- seed admin ----------------
 def seed_admin():
     with _lock:
@@ -90,6 +129,9 @@ def seed_admin():
             save_data(d)
 
 # ---------------- helpers ----------------
+def is_admin_flag(d, name):
+    return bool(d.get('users', {}).get(name, {}).get('admin'))
+
 def user_by_token(d, token):
     sess = d['sessions'].get(token)
     if not sess:
@@ -120,6 +162,12 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
         self.send_header('Pragma', 'no-cache')
         self.send_header('Expires', '0')
+        # A05: security headers
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('X-Frame-Options', 'SAMEORIGIN')
+        self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
+        self.send_header('Permissions-Policy', 'geolocation=(), microphone=(), camera=()')
+        self.send_header('Cross-Origin-Opener-Policy', 'same-origin')
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Headers', 'Content-Type')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
@@ -139,11 +187,16 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def _body(self):
+        # A04: hard cap on request size (1 MB) to prevent memory abuse
+        MAX_BODY = 1024 * 1024
         try:
             n = int(self.headers.get('Content-Length') or 0)
         except ValueError:
             n = 0
         if n <= 0:
+            return {}
+        if n > MAX_BODY:
+            self._json({'error': 'request too large'}, 413)
             return {}
         raw = self.rfile.read(n)
         try:
@@ -154,6 +207,10 @@ class Handler(SimpleHTTPRequestHandler):
     # ---------- routing ----------
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
+        # A01/A05: block path traversal -- only serve files inside ROOT
+        raw = urllib.parse.unquote(parsed.path)
+        if '..' in raw.split('/'):
+            return self._json({'error': 'forbidden'}, 403)
         if parsed.path.startswith('/api/'):
             return self.api_get(parsed)
         return super().do_GET()
@@ -243,9 +300,18 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json({'token': tok, 'name': name, 'admin': False})
 
             if route == '/api/login':
+                ip = _client_ip(self)
+                if not login_allowed(ip):
+                    return self._json({
+                        'error': 'Too many failed attempts. Wait 5 minutes.'
+                    }, 429)
                 u = d['users'].get(name)
                 if not u or not check_pass(pw, u['pass']):
+                    record_login_fail(ip)
+                    sec_log('LOGIN_FAILED', 'user=%s ip=%s' % (name[:16], ip))
                     return self._json({'error': 'Wrong name or password'}, 401)
+                clear_login_fails(ip)
+                sec_log('LOGIN_OK', 'user=%s admin=%s ip=%s' % (name, is_admin_flag(d, name), ip))
                 tok = secrets.token_hex(24)
                 is_admin = bool(u.get('admin'))
                 d['sessions'][tok] = {'name': name, 'admin': is_admin, 'seen': time.time(), 'game': 'Launcher'}
@@ -296,6 +362,15 @@ class Handler(SimpleHTTPRequestHandler):
                 code = body.get('code') or ''
                 if not gname:
                     return self._json({'error': 'Give your game a name'}, 400)
+                # OWASP A03: reject markup/control chars in the display name.
+                # Names are always escaped on render, but refusing hostile
+                # input early keeps the moderation queue readable.
+                if len(gname) > 40:
+                    return self._json({'error': 'Game name is too long (max 40)'}, 400)
+                if any(ord(ch) < 32 or ord(ch) == 127 for ch in gname):
+                    return self._json({'error': 'Game name contains invalid characters'}, 400)
+                if '<' in gname or '>' in gname:
+                    return self._json({'error': 'Game name cannot contain < or >'}, 400)
                 if '<' not in code:
                     return self._json({'error': 'Write some HTML code first'}, 400)
                 if len(code) > 400000:
